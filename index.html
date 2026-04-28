@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>M1 · Program Management & Gate Governance — UNO Minda APQP</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --m1:#1D4ED8;--m1d:#1e3a8a;--m1l:#EFF6FF;--m1brd:#BFDBFE;
+  --m2:#0891B2;
+  --sparsh:#7C3AED;--sparsh-bg:#F5F3FF;--sparsh-brd:#DDD6FE;
+  --sap:#16A34A;--sap-bg:#F0FDF4;--sap-brd:#BBF7D0;
+  --sp:#4338CA;--sp-bg:#EEF2FF;--sp-brd:#C7D2FE;
+  --darwin:#EA580C;--darwin-bg:#FFF7ED;--darwin-brd:#FED7AA;
+  --plm:#475569;--plm-bg:#F1F5F9;--plm-brd:#CBD5E1;
+  --zc:#0EA5E9;--zc-bg:#F0F9FF;--zc-brd:#BAE6FD;
+  --zp:#F97316;--zp-bg:#FFF7ED;--zp-brd:#FED7AA;
+  --bg:#F4F3EF;--card:#FFFFFF;--card2:#F6F5F1;--brd:#E2DDD5;--brd2:#EBE6DE;
+  --txt:#1C2333;--sub:#5C6680;--dim:#9AA3B5;--dimr:#C5CBD8;
+  --pass:#059669;--pass-bg:#ECFDF5;--pass-brd:#A7F3D0;
+  --fail:#DC2626;--fail-bg:#FEF2F2;--fail-brd:#FECACA;
+  --warn:#D97706;--warn-bg:#FFFBEB;--warn-brd:#FDE68A;
+  --lock:#6B7280;--lock-bg:#F9FAFB;--lock-brd:#E5E7EB;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--txt);overflow:hidden;}
+body{display:flex;}
+
+/* SIDEBAR */
+.sidebar{width:250px;background:var(--card);border-right:1px solid var(--brd);display:flex;flex-direction:column;flex-shrink:0;}
+.sb-header{padding:12px 14px 10px;border-bottom:1px solid var(--brd2);}
+.sb-pill{background:var(--m1);color:#fff;font-size:7px;font-weight:800;letter-spacing:.14em;padding:2px 7px;border-radius:3px;text-transform:uppercase;display:inline-block;margin-bottom:5px;}
+.sb-header h2{font-size:11px;font-weight:800;line-height:1.3;color:var(--txt);}
+.sb-header p{font-size:8px;color:var(--sub);margin-top:1px;}
+.sb-proj{margin:6px 10px;background:var(--m1l);border:1px solid rgba(29,78,216,.18);border-radius:6px;padding:7px 10px;}
+.sb-proj .pj-g{font-size:7px;color:var(--m1);font-weight:800;letter-spacing:.1em;text-transform:uppercase;}
+.sb-proj .pj-v{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txt);margin-top:1px;font-weight:700;}
+.sb-proj .pj-s{font-size:7px;color:var(--sub);margin-top:1px;}
+.gate-wrap{padding:5px 10px 5px;border-bottom:1px solid var(--brd2);}
+.gate-lbl{font-size:7px;color:var(--dimr);font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px;}
+.gates{display:flex;gap:3px;}
+.gp{flex:1;text-align:center;padding:3px 2px;border-radius:3px;font-size:7px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.gp-done{background:var(--pass-bg);color:var(--pass);border:1px solid var(--pass-brd);}
+.gp-act{background:var(--m1l);color:var(--m1d);border:1px solid var(--m1brd);}
+.gp-lock{background:var(--lock-bg);color:var(--dimr);border:1px solid var(--lock-brd);}
+.sb-sec{font-size:7px;color:var(--dimr);font-weight:800;letter-spacing:.13em;text-transform:uppercase;padding:9px 14px 3px;}
+.nav-item{display:flex;align-items:center;gap:7px;padding:6px 10px;cursor:pointer;border-left:3px solid transparent;transition:all .15s;}
+.nav-item:hover{background:rgba(29,78,216,.04);}
+.nav-item.active{background:rgba(29,78,216,.07);border-left-color:var(--m1);}
+.nav-icon{width:24px;height:24px;border-radius:5px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;border:1px solid var(--brd2);}
+.nav-item.active .nav-icon{background:var(--m1l);border-color:rgba(29,78,216,.25);}
+.nav-text .nt{font-size:9px;font-weight:700;color:var(--txt);}
+.nav-text .ns{font-size:7px;color:var(--sub);}
+.nav-badge{padding:1px 5px;border-radius:8px;font-size:7px;font-weight:800;}
+.nb-done{background:var(--pass-bg);color:var(--pass);}
+.nb-act{background:var(--m1l);color:var(--m1d);}
+.nb-lock{background:var(--lock-bg);color:var(--lock);}
+.nb-warn{background:var(--warn-bg);color:var(--warn);}
+.nb-ext{background:var(--sparsh-bg);color:var(--sparsh);}
+.sb-foot{margin-top:auto;padding:7px 12px;border-top:1px solid var(--brd2);}
+.sys-row{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:46px;background:var(--card);border-bottom:1px solid var(--brd);display:flex;align-items:center;padding:0 18px;gap:10px;flex-shrink:0;}
+.tb-crumb{font-size:10px;color:var(--sub);}
+.tb-crumb span{color:var(--txt);font-weight:700;}
+.tb-right{margin-left:auto;display:flex;gap:6px;}
+.tb-tag{padding:2px 8px;border-radius:3px;font-size:7px;font-weight:800;border:1px solid;}
+.tt-m1{background:var(--m1l);color:var(--m1d);border-color:var(--m1brd);}
+.tt-sp{background:var(--sparsh-bg);color:var(--sparsh);border-color:var(--sparsh-brd);}
+
+/* BIRDS-EYE DASHBOARD STRIP */
+.beye{background:linear-gradient(135deg,#1e3a8a,#1D4ED8);border-bottom:1px solid rgba(255,255,255,.1);padding:8px 18px;display:flex;gap:0;flex-shrink:0;}
+.beye-sep{width:1px;background:rgba(255,255,255,.15);margin:0 14px;}
+.beye-block{display:flex;flex-direction:column;justify-content:center;}
+.beye-lbl{font-size:7px;color:rgba(255,255,255,.6);font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:2px;}
+.beye-val{font-size:14px;font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace;line-height:1;}
+.beye-sub{font-size:7px;color:rgba(255,255,255,.6);margin-top:2px;}
+.beye-alert{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;font-size:8px;font-weight:700;white-space:nowrap;}
+.ba-r{background:rgba(239,68,68,.25);color:#FCA5A5;border:1px solid rgba(239,68,68,.3);}
+.ba-y{background:rgba(245,158,11,.25);color:#FDE68A;border:1px solid rgba(245,158,11,.3);}
+.ba-g{background:rgba(16,185,129,.25);color:#6EE7B7;border:1px solid rgba(16,185,129,.3);}
+.beye-alerts{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-left:4px;}
+.beye-prog{display:flex;gap:4px;align-items:center;margin-left:auto;}
+.bp-gate{padding:3px 8px;border-radius:3px;font-size:8px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.bp-done{background:rgba(16,185,129,.2);color:#6EE7B7;border:1px solid rgba(16,185,129,.3);}
+.bp-act{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);}
+.bp-lock{background:rgba(255,255,255,.06);color:rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.1);}
+.beye-meeting{display:flex;align-items:center;gap:6px;margin-left:14px;padding:4px 10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:5px;cursor:pointer;}
+.bm-dot{width:6px;height:6px;border-radius:50%;background:#FDE68A;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.bm-txt{font-size:8px;color:rgba(255,255,255,.9);font-weight:700;}
+
+.content{flex:1;overflow-y:auto;padding:14px 18px;padding-bottom:68px;}
+
+/* CARDS & TABLE */
+.card{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:11px 13px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:4px;}
+.card-title{font-size:10px;font-weight:800;color:var(--txt);}
+.card-sub{font-size:7px;color:var(--sub);margin-top:1px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px;}
+table.dt{width:100%;border-collapse:collapse;font-size:9px;}
+table.dt th{text-align:left;padding:5px 8px;font-size:7px;font-weight:800;color:var(--sub);letter-spacing:.08em;text-transform:uppercase;border-bottom:2px solid var(--brd2);background:var(--card2);}
+table.dt td{padding:5px 8px;border-bottom:1px solid var(--brd2);color:var(--txt);vertical-align:top;}
+table.dt tr:hover td{background:rgba(29,78,216,.02);}
+
+/* PILLS & CHIPS */
+.pill{display:inline-flex;align-items:center;gap:2px;padding:1px 6px;border-radius:10px;font-size:7px;font-weight:800;white-space:nowrap;}
+.p-pass{background:var(--pass-bg);color:var(--pass);border:1px solid var(--pass-brd);}
+.p-fail{background:var(--fail-bg);color:var(--fail);border:1px solid var(--fail-brd);}
+.p-warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-brd);}
+.p-lock{background:var(--lock-bg);color:var(--lock);border:1px solid var(--lock-brd);}
+.p-m1{background:var(--m1l);color:var(--m1d);border:1px solid var(--m1brd);}
+.p-sp{background:var(--sparsh-bg);color:var(--sparsh);border:1px solid var(--sparsh-brd);}
+.p-rf{background:#FFF1F2;color:#B91C1C;border:1px solid #FECDD3;font-weight:800;}
+.sc{display:inline-flex;padding:1px 5px;border-radius:3px;font-size:6px;font-weight:800;font-family:'JetBrains Mono',monospace;margin:1px;border:1px solid;}
+.sc-sp{background:var(--sparsh-bg);color:var(--sparsh);border-color:var(--sparsh-brd);}
+.sc-sap{background:var(--sap-bg);color:var(--sap);border-color:var(--sap-brd);}
+.sc-shp{background:var(--sp-bg);color:var(--sp);border-color:var(--sp-brd);}
+.sc-dar{background:var(--darwin-bg);color:var(--darwin);border-color:var(--darwin-brd);}
+.sc-plm{background:var(--plm-bg);color:var(--plm);border-color:var(--plm-brd);}
+.sc-zc{background:var(--zc-bg);color:#0369A1;border-color:var(--zc-brd);}
+.sc-zp{background:var(--zp-bg);color:#C2410C;border-color:var(--zp-brd);}
+
+/* VTABS */
+.vtabs{display:flex;gap:2px;background:var(--card2);border:1px solid var(--brd2);border-radius:6px;padding:2px;width:fit-content;margin-bottom:9px;}
+.vt{padding:4px 11px;border-radius:4px;font-size:8px;font-weight:700;cursor:pointer;color:var(--sub);transition:all .15s;}
+.vt.active{background:var(--m1);color:#fff;}
+.vt:not(.active):hover{background:var(--brd2);}
+
+/* FORM */
+.fsec{margin-bottom:10px;}
+.fstitle{font-size:7px;font-weight:800;color:var(--sub);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.fstitle::after{content:'';flex:1;height:1px;background:var(--brd2);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;}
+.frow.three{grid-template-columns:1fr 1fr 1fr;}
+.frow.four{grid-template-columns:1fr 1fr 1fr 1fr;}
+.frow.single{grid-template-columns:1fr;}
+.field{display:flex;flex-direction:column;gap:2px;}
+.field .flbl{font-size:7px;font-weight:800;color:var(--sub);letter-spacing:.06em;text-transform:uppercase;}
+.req{color:var(--fail);}
+.field .fval{padding:5px 8px;background:var(--card2);border:1px solid var(--brd);border-radius:4px;font-size:9px;color:var(--txt);}
+.field .fval.ro{color:var(--sub);font-family:'JetBrains Mono',monospace;font-size:8px;background:#F8F7F5;}
+.field .fval.ph{color:var(--dimr);font-style:italic;font-size:8px;}
+.field .fval.sp-val{color:var(--sparsh);background:var(--sparsh-bg);border-color:var(--sparsh-brd);font-family:'JetBrains Mono',monospace;font-size:8px;}
+.field .fval.synced{color:var(--pass);background:var(--pass-bg);border-color:var(--pass-brd);}
+.field .fval.tall{min-height:48px;}
+.field .hint{font-size:7px;color:var(--dim);margin-top:1px;}
+.sel{padding:5px 8px;background:var(--card2);border:1px solid var(--brd);border-radius:4px;font-size:9px;color:var(--sub);display:flex;justify-content:space-between;align-items:center;}
+.sel::after{content:'▾';font-size:8px;}
+.chip-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px;}
+.chip{padding:3px 9px;border-radius:12px;font-size:8px;font-weight:700;cursor:pointer;border:1px solid;}
+.chip-sel{background:var(--m1);color:#fff;border-color:var(--m1d);}
+.chip-un{background:var(--card2);color:var(--sub);border-color:var(--brd);}
+
+/* STAT */
+.stat{background:var(--card2);border:1px solid var(--brd2);border-radius:6px;padding:8px 10px;text-align:center;}
+.sv{font-size:18px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.sl{font-size:7px;color:var(--sub);margin-top:2px;}
+
+/* IR */
+.ir{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--brd2);font-size:9px;}
+.ir:last-child{border-bottom:none;}
+.ir-l{color:var(--sub);width:45%;flex-shrink:0;font-size:8px;}
+.ir-r{color:var(--txt);font-weight:500;text-align:right;}
+
+/* CAPACITY HEATMAP */
+.hm-wrap{overflow-x:auto;margin-top:4px;}
+.hm-table{border-collapse:collapse;width:100%;}
+.hm-table th{font-size:7px;color:var(--sub);padding:3px 6px;text-align:center;border-bottom:1px solid var(--brd2);background:var(--card2);}
+.hm-table .hm-rl{font-size:9px;color:var(--txt);padding:4px 8px;text-align:left;white-space:nowrap;width:80px;}
+.hm-cell{width:30px;height:20px;border-radius:3px;text-align:center;vertical-align:middle;font-size:8px;font-weight:700;padding:0;}
+.hm-g{background:var(--pass-bg);color:var(--pass);}
+.hm-y{background:var(--warn-bg);color:var(--warn);}
+.hm-o{background:rgba(249,115,22,.12);color:#C2410C;}
+.hm-r{background:var(--fail-bg);color:var(--fail);}
+.hm-0{background:var(--brd2);color:var(--dimr);}
+
+/* TP CALLOUTS */
+.tp{display:flex;gap:8px;align-items:flex-start;padding:8px 11px;border-radius:6px;margin-bottom:8px;border:1px dashed;}
+.tp.sp{background:var(--sparsh-bg);border-color:var(--sparsh-brd);}
+.tp.sap{background:var(--sap-bg);border-color:var(--sap-brd);}
+.tp.shp{background:var(--sp-bg);border-color:var(--sp-brd);}
+.tp.dar{background:var(--darwin-bg);border-color:var(--darwin-brd);}
+.tp-icon{font-size:12px;flex-shrink:0;margin-top:1px;}
+.tp-body .tp-lbl{font-size:7px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;}
+.sp .tp-lbl{color:var(--sparsh);}.sap .tp-lbl{color:var(--sap);}
+.shp .tp-lbl{color:var(--sp);}.dar .tp-lbl{color:var(--darwin);}
+.tp-body .tp-text{font-size:8px;color:var(--sub);line-height:1.5;}
+
+/* CONCURRENT CAPACITY (Section D) */
+.cap-bar{height:10px;background:var(--brd2);border-radius:5px;overflow:hidden;margin-top:4px;}
+.cap-fill{height:100%;border-radius:5px;transition:width .3s;}
+.cap-g{background:var(--pass);}
+.cap-y{background:var(--warn);}
+.cap-r{background:var(--fail);}
+.cap-item{padding:8px 10px;border-radius:6px;border:1px solid var(--brd2);margin-bottom:4px;}
+.cap-item.warn{border-color:var(--warn-brd);background:var(--warn-bg);}
+.cap-item.crit{border-color:var(--fail-brd);background:var(--fail-bg);}
+.cap-row{display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+.cap-fn{font-size:9px;font-weight:700;width:80px;flex-shrink:0;}
+.cap-num{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--sub);width:55px;text-align:right;}
+
+/* NFR PIPELINE CARDS for TFC */
+.nfr-pipe{padding:9px 11px;border-radius:6px;border:1px solid var(--brd);background:var(--card);margin-bottom:5px;position:relative;}
+.nfr-pipe.active-nfr{border-color:var(--m1brd);background:var(--m1l);}
+.nfr-pipe .np-id{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--sub);}
+.nfr-pipe .np-name{font-size:10px;font-weight:700;margin:2px 0;}
+.nfr-pipe .np-meta{font-size:8px;color:var(--sub);}
+.nfr-pipe .np-flags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;}
+.rf-badge{display:flex;align-items:center;gap:3px;padding:2px 7px;border-radius:3px;font-size:7px;font-weight:800;}
+.rf-r{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;}
+.rf-y{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-brd);}
+.rf-g{background:var(--pass-bg);color:var(--pass);border:1px solid var(--pass-brd);}
+.rf-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.nfr-pipe .np-current{position:absolute;top:8px;right:10px;}
+
+/* GATE REVIEW */
+.gr-build-matrix{border-collapse:collapse;width:100%;font-size:8px;margin:8px 0;}
+.gr-build-matrix th{background:rgba(29,78,216,.07);border:1px solid rgba(29,78,216,.2);padding:5px 8px;font-size:7px;font-weight:800;color:var(--m1d);text-align:center;letter-spacing:.05em;text-transform:uppercase;}
+.gr-build-matrix td{border:1px solid var(--brd2);padding:5px 8px;text-align:center;color:var(--txt);}
+.gr-build-matrix .plan-row{background:var(--info-bg,#EFF6FF);}
+.gr-build-matrix .act-row{background:var(--pass-bg);}
+.gr-build-matrix .row-lbl{text-align:left;font-weight:700;font-size:8px;background:var(--card2);width:80px;}
+
+/* ATTENDANCE FORM */
+.att-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:5px;border:1px solid var(--brd);margin-bottom:3px;}
+.att-item.present{background:var(--pass-bg);border-color:var(--pass-brd);}
+.att-item.absent{background:var(--fail-bg);border-color:var(--fail-brd);}
+.att-item.pending{background:var(--warn-bg);border-color:var(--warn-brd);}
+.att-avatar{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;}
+.att-info{flex:1;}
+.att-info .an{font-size:9px;font-weight:700;}
+.att-info .ar{font-size:7px;color:var(--sub);}
+.att-btn{padding:3px 9px;border-radius:4px;font-size:8px;font-weight:700;cursor:pointer;border:1px solid;}
+.att-p{background:var(--pass-bg);color:var(--pass);border-color:var(--pass-brd);}
+.att-a{background:var(--fail-bg);color:var(--fail);border-color:var(--fail-brd);}
+
+/* GATE LOCK */
+.lock-item{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:5px;margin-bottom:3px;border:1px solid;}
+.lock-item.pass{background:var(--pass-bg);border-color:var(--pass-brd);}
+.lock-item.fail{background:var(--fail-bg);border-color:var(--fail-brd);}
+.lock-item.pend{background:var(--warn-bg);border-color:var(--warn-brd);}
+.lock-item.lock{background:var(--lock-bg);border-color:var(--lock-brd);}
+.li-icon{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;margin-top:1px;}
+.li-p{background:#BBF7D0;}.li-f{background:#FECACA;}.li-w{background:#FDE68A;}.li-l{background:#E5E7EB;}
+.li-body{flex:1;}
+.li-t{font-size:9px;font-weight:700;color:var(--txt);}
+.li-s{font-size:7px;color:var(--sub);margin-top:1px;}
+.li-ref{font-size:7px;font-family:'JetBrains Mono',monospace;color:var(--dim);margin-top:1px;}
+
+/* APQP CHECKLIST */
+.apqp-ck{display:flex;align-items:center;gap:7px;padding:5px 8px;border-bottom:1px solid var(--brd2);font-size:9px;}
+.apqp-ck .ac-n{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--dim);width:18px;flex-shrink:0;}
+.apqp-ck .ac-t{flex:1;color:var(--txt);}
+.apqp-ck .ac-r{font-size:8px;color:var(--sub);width:60px;text-align:right;flex-shrink:0;}
+.apqp-ck .ac-due{font-size:8px;color:var(--sub);width:65px;text-align:right;flex-shrink:0;font-family:'JetBrains Mono',monospace;}
+.apqp-ck .ac-due.ov{color:var(--fail);font-weight:700;}
+.apqp-ck .ac-due.near{color:var(--warn);font-weight:700;}
+
+/* FYI COLLAPSE */
+.fyi-section{margin-top:10px;border:1px solid var(--brd2);border-radius:6px;overflow:hidden;}
+.fyi-toggle{display:flex;align-items:center;gap:8px;padding:7px 11px;cursor:pointer;background:var(--card2);font-size:9px;font-weight:700;color:var(--sub);user-select:none;}
+.fyi-toggle:hover{background:var(--brd2);}
+.fyi-arrow{transition:transform .2s;font-size:9px;}
+.fyi-toggle.open .fyi-arrow{transform:rotate(90deg);}
+.fyi-body{display:none;padding:10px 12px;border-top:1px solid var(--brd2);}
+.fyi-toggle.open + .fyi-body{display:block;}
+.fyi-icon{width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;background:var(--brd2);flex-shrink:0;}
+
+/* NAB */
+.nab{background:rgba(29,78,216,.04);border:1px solid rgba(29,78,216,.2);border-radius:6px;padding:9px 12px;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px;}
+.nab-dot{width:7px;height:7px;border-radius:50%;background:var(--m1);flex-shrink:0;margin-top:4px;position:relative;}
+.nab-dot::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:1.5px solid rgba(29,78,216,.35);animation:rip 1.8s infinite;}
+@keyframes rip{0%{transform:scale(.7);opacity:1}100%{transform:scale(2.5);opacity:0}}
+.nab-body .nb-lbl{font-size:7px;font-weight:800;color:var(--m1d);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;}
+.nab-body p{font-size:10px;font-weight:700;color:var(--txt);}
+.nab-body .nb-s{font-size:8px;color:var(--sub);margin-top:2px;}
+
+/* BUTTONS */
+.btn{padding:5px 12px;border-radius:4px;font-size:8px;font-weight:700;cursor:pointer;border:1px solid;font-family:'Outfit',sans-serif;}
+.btn-primary{background:var(--m1);color:#fff;border-color:var(--m1d);}
+.btn-warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-brd);}
+.btn-ghost{background:var(--card2);color:var(--sub);border-color:var(--brd);}
+.btn-pass{background:var(--pass-bg);color:var(--pass);border-color:var(--pass-brd);}
+.btn-fail{background:var(--fail-bg);color:var(--fail);border-color:var(--fail-brd);}
+.btn-lock{background:var(--pass);color:#fff;border-color:var(--pass);}
+.btn-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+
+/* MEET QUEUE */
+.mq-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:5px;border:1px solid var(--brd);margin-bottom:4px;background:var(--card);}
+.mq-item.live{border-color:rgba(239,68,68,.4);background:#FFF8F8;animation:mq-pulse 2s infinite;}
+@keyframes mq-pulse{0%,100%{border-color:rgba(239,68,68,.4)}50%{border-color:rgba(239,68,68,.7)}}
+.mq-live-dot{width:7px;height:7px;border-radius:50%;background:var(--fail);flex-shrink:0;animation:blink 1s infinite;}
+.mq-body{flex:1;}
+.mq-name{font-size:10px;font-weight:700;}
+.mq-meta{font-size:8px;color:var(--sub);}
+.mq-action{flex-shrink:0;}
+
+/* CAPACITY SUMMARY (TFC+Sourcing combined) */
+.cap-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;}
+.cs-box{padding:10px 12px;border-radius:7px;border:1px solid;}
+.cs-box.ok{background:var(--pass-bg);border-color:var(--pass-brd);}
+.cs-box.warn{background:var(--warn-bg);border-color:var(--warn-brd);}
+.cs-box.crit{background:var(--fail-bg);border-color:var(--fail-brd);}
+.cs-box .cs-lbl{font-size:7px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px;}
+.cs-box.ok .cs-lbl{color:var(--pass);}
+.cs-box.warn .cs-lbl{color:var(--warn);}
+.cs-box.crit .cs-lbl{color:var(--fail);}
+.cs-box .cs-val{font-size:16px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.cs-box.ok .cs-val{color:var(--pass);}
+.cs-box.warn .cs-val{color:var(--warn);}
+.cs-box.crit .cs-val{color:var(--fail);}
+.cs-box .cs-sub{font-size:8px;color:var(--sub);margin-top:2px;line-height:1.4;}
+
+/* ACTION BAR */
+.action-bar{position:fixed;bottom:0;right:0;width:calc(100% - 250px);height:54px;background:rgba(255,255,255,.97);border-top:2px solid rgba(29,78,216,.15);backdrop-filter:blur(10px);display:flex;align-items:center;padding:0 18px;gap:10px;z-index:200;}
+.ab-prog{display:flex;gap:3px;}
+.ab-d{width:18px;height:3px;border-radius:2px;background:var(--brd2);}
+.ab-d.done{background:var(--m1);}
+.ab-d.act{background:rgba(29,78,216,.4);}
+.ab-txt{flex:1;font-size:9px;color:var(--sub);}
+.ab-txt span{color:var(--m1d);font-weight:700;}
+.ab-cta{background:var(--m1);color:#fff;padding:6px 14px;border-radius:5px;font-size:9px;font-weight:800;cursor:pointer;border:none;animation:cta-p 2.5s infinite;font-family:'Outfit',sans-serif;}
+@keyframes cta-p{0%,100%{box-shadow:0 0 0 0 rgba(29,78,216,.4)}60%{box-shadow:0 0 0 6px rgba(29,78,216,0)}}
+.ab-key{background:var(--card2);border:1px solid var(--brd);border-radius:3px;padding:1px 5px;font-size:7px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+.panel{display:none;}.panel.active{display:block;}
+.vc{display:none;}.vc.active{display:block;}
+.sep{height:1px;background:var(--brd2);margin:8px 0;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-header">
+    <div class="sb-pill">Module 1</div>
+    <h2>Program Management<br/>& Gate Governance</h2>
+    <p>Gate 0 → Gate 1 · APQP Phase 1</p>
+  </div>
+  <div class="sb-proj">
+    <div class="pj-g">Active Scope</div>
+    <div class="pj-v">2W Lighting · LS Vertical</div>
+    <div class="pj-s">Pilot · 50 power users · Manesar</div>
+  </div>
+  <div class="gate-wrap">
+    <div class="gate-lbl">Gate Progress</div>
+    <div class="gates">
+      <div class="gp gp-lock">G0</div>
+      <div class="gp gp-act">G1 ▶</div>
+      <div class="gp gp-lock">G2</div>
+      <div class="gp gp-lock">G3</div>
+      <div class="gp gp-lock">G4</div>
+      <div class="gp gp-lock">G5</div>
+    </div>
+  </div>
+  <div class="sb-sec">Gate 0 · Pre-Planning</div>
+  <div class="nav-item" onclick="goPanel('g0')" id="nav-g0">
+    <div class="nav-icon">📥</div>
+    <div class="nav-text"><div class="nt">NFR List from Sparsh</div><div class="ns">Gate 0 · Incoming</div></div>
+    <div class="nav-badge nb-ext">Sparsh</div>
+  </div>
+  <div class="sb-sec">Gate 1 Submodules</div>
+  <div class="nav-item active" onclick="goPanel('s1')" id="nav-s1">
+    <div class="nav-icon">🗂️</div>
+    <div class="nav-text"><div class="nt">NFR Intake & Project Init</div><div class="ns">M1-S1 · RFQ + Categorisation</div></div>
+    <div class="nav-badge nb-act">Active</div>
+  </div>
+  <div class="nav-item" onclick="goPanel('s2')" id="nav-s2">
+    <div class="nav-icon">⚖️</div>
+    <div class="nav-text"><div class="nt">TFC + Sourcing Decision</div><div class="ns">M1-S2+S3 · Capacity Summary</div></div>
+    <div class="nav-badge nb-lock">Pending</div>
+  </div>
+  <div class="nav-item" onclick="goPanel('s4')" id="nav-s4">
+    <div class="nav-icon">🔒</div>
+    <div class="nav-text"><div class="nt">Gate 1 Review & Lock</div><div class="ns">M1-S4 · SOP_0702F19</div></div>
+    <div class="nav-badge nb-lock">Locked</div>
+  </div>
+  <div class="nav-item" onclick="goPanel('s5')" id="nav-s5">
+    <div class="nav-icon">👥</div>
+    <div class="nav-text"><div class="nt">CFT Formation & RACI</div><div class="ns">M1-S5 · Post Gate 1</div></div>
+    <div class="nav-badge nb-lock">Post-G1</div>
+  </div>
+  <div class="sb-foot">
+    <div style="font-size:7px;color:var(--dim);font-weight:700;letter-spacing:.08em;margin-bottom:3px;">SYSTEMS</div>
+    <div class="sys-row">
+      <span class="sc sc-sp">Sparsh</span><span class="sc sc-sap">SAP</span>
+      <span class="sc sc-shp">SharePoint</span><span class="sc sc-dar">Darwinbox</span>
+      <span class="sc sc-zc">Catalyst</span><span class="sc sc-zp">ZP</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-crumb">APQP › <span>M1 · Program Management</span> › Gate 0 → Gate 1</div>
+    <div class="tb-right">
+      <div class="tb-tag tt-sp">📡 Sparsh Live</div>
+      <div class="tb-tag tt-m1">2W Lighting · LS</div>
+    </div>
+  </div>
+
+  <!-- BIRDS-EYE DASHBOARD STRIP -->
+  <div class="beye">
+    <div class="beye-block">
+      <div class="beye-lbl">Active NFRs (LS)</div>
+      <div class="beye-val">42</div>
+      <div class="beye-sub">of 200 cap · 12 awaiting init</div>
+    </div>
+    <div class="beye-sep"></div>
+    <div class="beye-block">
+      <div class="beye-lbl">Engg Capacity</div>
+      <div class="beye-val" style="color:#FDE68A;">74%</div>
+      <div class="beye-sub">⚠ 2 NFRs over threshold</div>
+    </div>
+    <div class="beye-sep"></div>
+    <div class="beye-block">
+      <div class="beye-lbl">Lab Capacity</div>
+      <div class="beye-val" style="color:#6EE7B7;">61%</div>
+      <div class="beye-sub">Clear · 3 slots available</div>
+    </div>
+    <div class="beye-sep"></div>
+    <div class="beye-block">
+      <div class="beye-lbl">Open RIOs</div>
+      <div class="beye-val" style="color:#FCA5A5;">4</div>
+      <div class="beye-sub">2 Risk · 2 Issue</div>
+    </div>
+    <div class="beye-sep"></div>
+    <div class="beye-block">
+      <div class="beye-lbl">G1 Pending Gates</div>
+      <div class="beye-val" style="color:#FDE68A;">3</div>
+      <div class="beye-sub">1 blocked (LOI) · 2 progressing</div>
+    </div>
+    <div class="beye-sep"></div>
+    <div class="beye-alerts">
+      <div class="beye-alert ba-r">🔴 NFR-00418: LOI pending</div>
+      <div class="beye-alert ba-y">⚠ Engg over-alloc W3-W4</div>
+      <div class="beye-alert ba-g">✓ TFC 3/4 done</div>
+    </div>
+    <div class="beye-prog">
+      <div class="bp-gate bp-lock">G0</div>
+      <div class="bp-gate bp-act">G1 ▶</div>
+      <div class="bp-gate bp-lock">G2</div>
+      <div class="bp-gate bp-lock">G3</div>
+      <div class="bp-gate bp-lock">G4</div>
+      <div class="bp-gate bp-lock">G5</div>
+    </div>
+    <div class="beye-meeting" onclick="goPanel('s4');sv('s4','attend')">
+      <div class="bm-dot"></div>
+      <div class="bm-txt">Gate 1 Review · 28-Apr · 10:00 AM</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- G0: NFR LIST -->
+    <div class="panel" id="panel-g0">
+      <div class="nab">
+        <div class="nab-dot"></div>
+        <div class="nab-body">
+          <div class="nb-lbl">Next Action — NPC Project Manager</div>
+          <p>Review incoming NFRs from Sparsh. Select NFR-2026-LS-00418 and click "Initiate APQP" to begin Gate 1 planning.</p>
+          <div class="nb-s">4 NFRs awaiting APQP initiation · Read-only sync from Minda Sparsh</div>
+        </div>
+      </div>
+      <div class="tp sp">
+        <div class="tp-icon">🌐</div>
+        <div class="tp-body">
+          <div class="tp-lbl">Third-Party — Minda Sparsh · READ ONLY</div>
+          <div class="tp-text">NFR creation, RFQ, PFS Stage approvals, and LOI management happen exclusively in Minda Sparsh. Zoho Catalyst receives NFR data via API integration and displays it here for APQP initiation only.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Incoming NFRs — Synced from Minda Sparsh</div><div class="card-sub">Read-only · APQP initiation happens in Zoho Catalyst</div></div>
+          <div style="display:flex;gap:5px;"><span class="pill p-warn">4 Awaiting Init</span><span class="pill p-pass">12 Active</span></div>
+        </div>
+        <table class="dt">
+          <tr><th>NFR / RFQ No.</th><th>Product</th><th>Customer</th><th>Division</th><th>SOP Target</th><th>Volume/yr</th><th>PFS Status</th><th>APQP Status</th><th>Action</th></tr>
+          <tr style="background:var(--m1l);">
+            <td><div class="sc sc-sp" style="margin-bottom:3px;">CURRENT</div><div class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">NFR-2026-LS-00418</div><div style="font-size:7px;color:var(--sub);">HCL-RFQ-25-3781</div></td>
+            <td>Tail Lamp Assy — Xoom LH26</td><td>Hero MotoCorp</td>
+            <td><span class="pill p-m1">LS · Full</span></td>
+            <td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">Oct-2027</td>
+            <td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">2.4L u/yr</td>
+            <td><span class="pill p-pass">S1 Approved</span></td>
+            <td><span class="pill p-warn">Awaiting Init</span></td>
+            <td><button class="btn btn-primary" onclick="goPanel('s1')">Initiate →</button></td>
+          </tr>
+          <tr>
+            <td><div class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">NFR-2026-LS-00411</div><div style="font-size:7px;color:var(--sub);">BAJ-RFQ-26-0221</div></td>
+            <td>DRL Module — Bajaj Pulsar NS400Z</td><td>Bajaj Auto</td>
+            <td><span class="pill p-m1">LS · Full</span></td>
+            <td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">Q4 FY27</td>
+            <td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">1.8L u/yr</td>
+            <td><span class="pill p-pass">S1 Approved</span></td>
+            <td><span class="pill p-warn">Awaiting Init</span></td>
+            <td><button class="btn btn-ghost">Initiate</button></td>
+          </tr>
+          <tr>
+            <td><div class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">NFR-2026-LS-00399</div><div style="font-size:7px;color:var(--sub);">TVS-RFQ-26-0088</div></td>
+            <td>Position Lamp — TVS Apache RTR 310</td><td>TVS Motor Co.</td>
+            <td><span class="pill p-m1">LS · Ltd</span></td>
+            <td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">Q1 FY27</td>
+            <td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">0.9L u/yr</td>
+            <td><span class="pill p-pass">S1 Approved</span></td>
+            <td><span class="pill p-m1">G1 Active</span></td>
+            <td><button class="btn btn-ghost">View →</button></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- M1-S1: NFR INTAKE (restructured) -->
+    <div class="panel active" id="panel-s1">
+
+      <!-- SECTION D — CONCURRENT PROJECT CAPACITY (moved to top) -->
+      <div class="card" style="border-left:3px solid var(--m1);">
+        <div class="card-head">
+          <div><div class="card-title">Concurrent Project Capacity · Manesar LS Vertical</div><div class="card-sub">Auto-populated from Capacity Planner module · Shows impact of accepting this NFR on current pipeline</div></div>
+          <span class="sc sc-sap">SAP Capacity</span><span class="sc sc-zc">Catalyst</span>
+        </div>
+        <div class="grid-4" style="margin-bottom:10px;">
+          <div class="stat"><div class="sv" style="color:var(--pass);">187</div><div class="sl">Active NFRs (Total)</div></div>
+          <div class="stat"><div class="sv" style="color:var(--m1);">42</div><div class="sl">LS Vertical Active</div></div>
+          <div class="stat"><div class="sv" style="color:var(--warn);">74%</div><div class="sl">Engg Utilisation</div></div>
+          <div class="stat"><div class="sv" style="color:var(--pass);">200</div><div class="sl">Soft Cap (extendable)</div></div>
+        </div>
+        <div style="font-size:8px;font-weight:800;color:var(--sub);margin-bottom:5px;letter-spacing:.07em;text-transform:uppercase;">Function-wise Capacity — Current + This NFR impact</div>
+        <div class="cap-item warn">
+          <div class="cap-row">
+            <div class="cap-fn">Engineering</div>
+            <div style="flex:1;"><div class="cap-bar"><div class="cap-fill cap-y" style="width:74%;"></div></div></div>
+            <div class="cap-num">74% + 8% = <strong style="color:var(--fail);">82%</strong></div>
+            <span class="pill p-warn">⚠ Watch — W3-W4 peak</span>
+          </div>
+        </div>
+        <div class="cap-item">
+          <div class="cap-row">
+            <div class="cap-fn">PE</div>
+            <div style="flex:1;"><div class="cap-bar"><div class="cap-fill cap-g" style="width:55%;"></div></div></div>
+            <div class="cap-num">55% + 5% = 60%</div>
+            <span class="pill p-pass">Clear</span>
+          </div>
+        </div>
+        <div class="cap-item">
+          <div class="cap-row">
+            <div class="cap-fn">CD</div>
+            <div style="flex:1;"><div class="cap-bar"><div class="cap-fill cap-y" style="width:68%;"></div></div></div>
+            <div class="cap-num">68% + 7% = 75%</div>
+            <span class="pill p-warn">⚠ Monitor</span>
+          </div>
+        </div>
+        <div class="cap-item">
+          <div class="cap-row">
+            <div class="cap-fn">NPQE</div>
+            <div style="flex:1;"><div class="cap-bar"><div class="cap-fill cap-g" style="width:48%;"></div></div></div>
+            <div class="cap-num">48% + 4% = 52%</div>
+            <span class="pill p-pass">Clear</span>
+          </div>
+        </div>
+        <div class="cap-item">
+          <div class="cap-row">
+            <div class="cap-fn">Lab</div>
+            <div style="flex:1;"><div class="cap-bar"><div class="cap-fill cap-g" style="width:61%;"></div></div></div>
+            <div class="cap-num">61% + 6% = 67%</div>
+            <span class="pill p-pass">Clear</span>
+          </div>
+        </div>
+        <div style="font-size:7px;color:var(--dim);margin-top:4px;">Capacity thresholds: Green &lt;70% · Amber 70–85% · Red &gt;85% · Computed by Capacity Planner module · Actual capacity feed: SAP S/4 <span class="sc sc-sap">SAP</span> · Rate data: Darwinbox <span class="sc sc-dar">Darwin</span></div>
+      </div>
+
+      <!-- SECTIONS A + C COMBINED -->
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Customer / RFQ Details & Project Categorisation</div><div class="card-sub">Pre-populated from Minda Sparsh on NFR selection · Categorisation drives template loading</div></div>
+          <span class="sc sc-sp">Pre-populated from Sparsh</span>
+        </div>
+        <div class="fsec">
+          <div class="fstitle">Customer & RFQ Identification</div>
+          <div class="frow four">
+            <div class="field"><div class="flbl">NFR / Enquiry # <span class="req">*</span></div><div class="fval sp-val">NFR-2026-LS-00418</div><div class="hint">From Sparsh <span class="sc sc-sp">SP</span></div></div>
+            <div class="field"><div class="flbl">PFR / TF No.</div><div class="fval sp-val">PFR-2026-LS-0082</div><div class="hint">Project Feasibility Ref — Sparsh <span class="sc sc-sp">SP</span></div></div>
+            <div class="field"><div class="flbl">RFQ # <span class="req">*</span></div><div class="fval sp-val">HCL-RFQ-25-3781</div></div>
+            <div class="field"><div class="flbl">RFQ Date & Time</div><div class="fval ro">14-Apr-2026 · 11:30 IST</div></div>
+          </div>
+          <div class="frow four">
+            <div class="field"><div class="flbl">Customer Name <span class="req">*</span></div><div class="fval ro">Hero MotoCorp Ltd.</div></div>
+            <div class="field"><div class="flbl">Customer Category</div><div class="fval ro">OEM · Tier-1 Established</div></div>
+            <div class="field"><div class="flbl">OEM Project ID (Traceability)</div><div class="fval ph">HMC-PRJ-XOOM-LH26</div></div>
+            <div class="field"><div class="flbl">Volume / Year <span class="req">*</span></div><div class="fval ph">2,40,000 units</div></div>
+          </div>
+          <div class="frow four">
+            <div class="field"><div class="flbl">Value (₹L NRE + Tooling)</div><div class="fval ph">₹ 129.3 L (est.)</div></div>
+            <div class="field"><div class="flbl">Contract Duration</div><div class="fval ph">5 years (SOP+5)</div></div>
+            <div class="field"><div class="flbl">SOP Target Date <span class="req">*</span></div><div class="fval ph">Q2 FY27 (Oct 2026)</div></div>
+            <div class="field"><div class="flbl">Plants Supplying</div><div class="fval ph">Manesar · Pune · Bawal</div></div>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <div class="fsec">
+          <div class="fstitle">Project Categorisation & Routing (drives template selection)</div>
+          <div class="frow">
+            <div class="field">
+              <div class="flbl">Business Division <span class="req">*</span></div>
+              <div class="chip-row">
+                <div class="chip chip-sel">LS — Lighting</div>
+                <div class="chip chip-un">AS — Acoustic</div>
+                <div class="chip chip-un">GS — Gears</div>
+                <div class="chip chip-un">NT — New Tech</div>
+              </div>
+            </div>
+            <div class="field">
+              <div class="flbl">Scope Classification <span class="req">*</span></div>
+              <div class="chip-row">
+                <div class="chip chip-sel">Full Scope</div>
+                <div class="chip chip-un">Limited Scope</div>
+                <div class="chip chip-un">Not Significant</div>
+                <div class="chip chip-un">Adv. Engg</div>
+              </div>
+            </div>
+          </div>
+          <div class="frow three" style="margin-top:4px;">
+            <div class="field"><div class="flbl">New / Existing Line <span class="req">*</span></div>
+              <div class="chip-row"><div class="chip chip-sel">New Line</div><div class="chip chip-un">Existing Line</div><div class="chip chip-un">Shared Line</div></div>
+            </div>
+            <div class="field"><div class="flbl">Drawing / SOR Availability</div>
+              <div class="chip-row"><div class="chip chip-sel">Yes — Available</div><div class="chip chip-un">No — Pending</div><div class="chip chip-un">Partial</div></div>
+            </div>
+            <div class="field"><div class="flbl">Location of Assembly</div><div class="sel">Select Plant / Line ▾</div></div>
+          </div>
+          <div class="frow" style="margin-top:4px;">
+            <div class="field"><div class="flbl">Template Auto-loaded</div><div class="fval synced">LS · Full Scope · Tail Lamp Microplan</div></div>
+            <div class="field"><div class="flbl">APQP Checkpoints Loaded</div><div class="fval synced">115 of 115 · 6 micro-plans</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION B — APQP CHECKLIST WITH TIMELINE -->
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Section B — APQP Checklist (Gate 1 Activities) with Timeline</div><div class="card-sub">Source: APQP_tracker_Base_version.xlsx · LS Full Scope · 14 Gate 1 activities · Due dates set at project init</div></div>
+          <div style="display:flex;gap:5px;"><span class="pill p-pass">4 Done</span><span class="pill p-warn">7 Pending</span><span class="pill p-fail">3 Overdue</span></div>
+        </div>
+        <div style="display:flex;font-size:7px;font-weight:800;color:var(--sub);letter-spacing:.07em;text-transform:uppercase;padding:4px 8px;border-bottom:2px solid var(--brd2);">
+          <span style="width:18px;">#</span>
+          <span style="flex:1;">Activity</span>
+          <span style="width:60px;text-align:right;">Resp</span>
+          <span style="width:65px;text-align:right;">Due By</span>
+          <span style="width:60px;text-align:right;">Status</span>
+        </div>
+        <div class="apqp-ck"><div class="ac-n">1</div><div class="ac-t">Receiving of Approved NFR (Design Activity Start)</div><div class="ac-r">Marketing</div><div class="ac-due">14-Apr-26</div><div class="ac-r"><span class="pill p-pass">Done ✓</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">2</div><div class="ac-t">Customer Input & Legal Requirement Capturing</div><div class="ac-r">R&D / Design</div><div class="ac-due">18-Apr-26</div><div class="ac-r"><span class="pill p-pass">Done ✓</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">3</div><div class="ac-t">Concept Finalization</div><div class="ac-r">R&D</div><div class="ac-due">22-Apr-26</div><div class="ac-r"><span class="pill p-pass">Done ✓</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">4</div><div class="ac-t">Costing BOM with Exploded View Release</div><div class="ac-r">Design</div><div class="ac-due ov">20-Apr-26</div><div class="ac-r"><span class="pill p-fail">Overdue</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">5</div><div class="ac-t">Initial Control Classification Finalization (SC/CC)</div><div class="ac-r">Design</div><div class="ac-due ov">21-Apr-26</div><div class="ac-r"><span class="pill p-fail">Overdue</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">6</div><div class="ac-t">Share PTDB Applicability Matrix (NPQE)</div><div class="ac-r">NPQE</div><div class="ac-due">22-Apr-26</div><div class="ac-r"><span class="pill p-pass">Done ✓</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">7</div><div class="ac-t">Benchmarking (Internal Reference / Competitive)</div><div class="ac-r">Design</div><div class="ac-due near">25-Apr-26</div><div class="ac-r"><span class="pill p-warn">In Progress</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">8</div><div class="ac-t">XYZ & Supplier Proposal</div><div class="ac-r">Marketing</div><div class="ac-due near">27-Apr-26</div><div class="ac-r"><span class="pill p-warn">Pending</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">9</div><div class="ac-t">Technical Proposal to Customer (as required)</div><div class="ac-r">Design</div><div class="ac-due near">25-Apr-26</div><div class="ac-r"><span class="pill p-warn">In Progress</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">10</div><div class="ac-t">PR0 — Manufacturing Strategy (incl. Capacity)</div><div class="ac-r">PE</div><div class="ac-due">28-Apr-26</div><div class="ac-r"><span class="pill p-warn">Pending</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">11</div><div class="ac-t">Receiving of Customer LOI</div><div class="ac-r">Marketing</div><div class="ac-due ov">30-Apr-26</div><div class="ac-r"><span class="pill p-fail">Pending LOI</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">12</div><div class="ac-t">PFS Approval / Dev Go-ahead by Mgmt (BH)</div><div class="ac-r">NPC Head</div><div class="ac-due">28-Apr-26</div><div class="ac-r"><span class="pill p-pass">Sparsh S1 ✓</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">13</div><div class="ac-t">Early Involvement of Critical / Strategic Suppliers</div><div class="ac-r">CD</div><div class="ac-due near">02-May-26</div><div class="ac-r"><span class="pill p-warn">Pending</span></div></div>
+        <div class="apqp-ck"><div class="ac-n">14</div><div class="ac-t">Release of MDS Product-wise / Confirmation</div><div class="ac-r">NPC</div><div class="ac-due">05-May-26</div><div class="ac-r"><span class="pill p-lock">Pending G1</span></div></div>
+        <div style="font-size:7px;color:var(--dim);margin-top:5px;padding-top:5px;border-top:1px solid var(--brd2);">Due dates set from project initiation date (14-Apr-2026) per APQP standard timelines · <span style="color:var(--fail);">Red = overdue</span> · <span style="color:var(--warn);">Amber = due within 5 days</span></div>
+      </div>
+
+      <!-- BENCHMARKING FORM (APQP Activity #7) -->
+      <div class="card" style="border-left:3px solid var(--m1);">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Benchmarking — Internal Reference & Competitive Analysis</div>
+            <div class="card-sub">APQP Activity #7 · In Progress · Responsible: Design (Aditya V.) · Due: 25-Apr-2026 · Covers our past product, best competitor, collaborator standard, and our target</div>
+          </div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <span class="pill p-warn">In Progress</span>
+            <button class="btn btn-primary" style="font-size:8px;">+ Add Parameter</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:9px;min-width:820px;">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:7px 10px;font-size:7px;font-weight:800;color:#fff;letter-spacing:.07em;text-transform:uppercase;background:var(--m1d);border:1px solid rgba(255,255,255,.15);width:150px;">Parameter</th>
+                <th style="padding:7px 10px;font-size:7px;font-weight:800;color:#fff;letter-spacing:.07em;text-transform:uppercase;background:#1e3a8a;border:1px solid rgba(255,255,255,.15);text-align:center;width:110px;">Our Past Product</th>
+                <th style="padding:7px 10px;font-size:7px;font-weight:800;color:#fff;letter-spacing:.07em;text-transform:uppercase;background:#B91C1C;border:1px solid rgba(255,255,255,.15);text-align:center;width:120px;">Best Competitor</th>
+                <th style="padding:7px 10px;font-size:7px;font-weight:800;color:#fff;letter-spacing:.07em;text-transform:uppercase;background:#7C3AED;border:1px solid rgba(255,255,255,.15);text-align:center;width:130px;">Collaborator / Std</th>
+                <th style="padding:7px 10px;font-size:7px;font-weight:800;color:#fff;letter-spacing:.07em;text-transform:uppercase;background:var(--pass);border:1px solid rgba(255,255,255,.15);text-align:center;width:110px;">Our Target</th>
+                <th style="padding:7px 10px;font-size:7px;font-weight:800;color:var(--txt);letter-spacing:.07em;text-transform:uppercase;background:#FEF9C3;border:1px solid var(--brd2);text-align:left;">Gap / Action Required</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);font-weight:700;color:var(--txt);background:var(--card2);">Lens Material</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">PMMA 3mm</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">PC 2.5mm</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">PC 2mm</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;font-weight:700;color:var(--pass);">PC 2.5mm</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);"><span class="pill p-warn" style="margin-right:4px;">Material change</span>Switch PMMA → PC · Cost delta +₹3/unit · Design to confirm shrinkage spec</td>
+              </tr>
+              <tr style="background:var(--fail-bg);">
+                <td style="padding:6px 10px;border:1px solid var(--brd2);font-weight:700;color:var(--txt);">IP Rating</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;"><span class="pill p-fail">IP65</span></td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;"><span class="pill p-pass">IP67</span></td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;"><span class="pill p-pass">IP67</span></td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;font-weight:800;color:var(--pass);">IP67</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);"><span class="pill p-fail" style="margin-right:4px;">New gasket design</span>Groove depth 2.1mm · Gore vent required · ECN-048 raised · DVP-T12 test needed</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);font-weight:700;color:var(--txt);background:var(--card2);">LED Luminous Intensity</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">85 cd</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">120 cd</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">115 cd</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;font-weight:700;color:var(--pass);">≥ 110 cd</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);"><span class="pill p-warn" style="margin-right:4px;">LED upgrade</span>Oslon F3+ binning required · Confirm thermal Tj &lt;105°C · CTQ-003 flagged SC</td>
+              </tr>
+              <tr style="background:var(--warn-bg);">
+                <td style="padding:6px 10px;border:1px solid var(--brd2);font-weight:700;color:var(--txt);">Housing Polymer</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;">ABS</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;">ASA UV-stab</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;">ASA</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;font-weight:700;color:var(--pass);">ASA</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);"><span class="pill p-warn" style="margin-right:4px;">Material change</span>ABS → ASA (Sabic 143R) · Mold shrinkage study needed · +₹2/unit est.</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);font-weight:700;color:var(--txt);background:var(--card2);">No. of Parts</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">14 nos</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">9 nos</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">11 nos</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;font-weight:700;color:var(--pass);">≤ 11 nos</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);"><span class="pill p-warn" style="margin-right:4px;">Design simplification</span>DFA-001 · Guide pins + clip-lock eliminate 3 parts · Target takt 43s</td>
+              </tr>
+              <tr style="background:var(--fail-bg);">
+                <td style="padding:6px 10px;border:1px solid var(--brd2);font-weight:700;color:var(--txt);">Est. BOM Cost</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;">₹ 185</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;">₹ 162 (est.)</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;">¥1,200<br/><span style="font-size:7px;color:var(--dim);">(~₹ 150)</span></td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;font-weight:700;color:var(--pass);">≤ ₹ 170</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);"><span class="pill p-fail" style="margin-right:4px;">Costing gap: ₹15</span>Target costing exercise to begin · PC lens, ASA housing cost delta to absorb · CD to review with suppliers</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);font-weight:700;color:var(--txt);background:var(--card2);">Assembly Method</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">Ultrasonic weld</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">Adhesive bond</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">UV cure bond</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;font-weight:700;color:var(--pass);">UV cure bond</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);"><span class="pill p-fail" style="margin-right:4px;">Process investment</span>UV cure station required on Line 3 · CapEx ~₹8L · PE to include in facility plan</td>
+              </tr>
+              <tr style="background:var(--warn-bg);">
+                <td style="padding:6px 10px;border:1px solid var(--brd2);font-weight:700;color:var(--txt);">Thermal Management</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;"><span class="pill p-fail">None</span></td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">Al heatsink</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;color:var(--sub);">Al insert</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);text-align:center;font-weight:700;color:var(--pass);">Al insert</td>
+                <td style="padding:6px 10px;border:1px solid var(--brd2);"><span class="pill p-warn" style="margin-right:4px;">New tooling item</span>Al insert die-cast tooling — add to M6 supplier list · Bergquist GP3000 thermal pad specified as interim</td>
+              </tr>
+              <!-- Add parameter row -->
+              <tr style="background:var(--m1l);">
+                <td style="padding:6px 10px;border:1px solid var(--m1brd);" colspan="6">
+                  <button class="btn btn-ghost" style="font-size:8px;border-style:dashed;border-color:var(--m1brd);color:var(--m1d);width:100%;justify-content:center;">+ Add benchmarking parameter</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:10px;">
+          <div class="stat" style="border-color:var(--fail-brd);background:var(--fail-bg);">
+            <div class="sv" style="color:var(--fail);font-size:16px;">2</div>
+            <div class="sl">Critical Gaps (IP + BOM Cost)</div>
+          </div>
+          <div class="stat" style="border-color:var(--warn-brd);background:var(--warn-bg);">
+            <div class="sv" style="color:var(--warn);font-size:16px;">4</div>
+            <div class="sl">Material / Process Changes</div>
+          </div>
+          <div class="stat" style="border-color:var(--pass-brd);background:var(--pass-bg);">
+            <div class="sv" style="color:var(--pass);font-size:16px;">2</div>
+            <div class="sl">Parameters Already at Target</div>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;padding:7px 11px;background:var(--m1l);border:1px solid var(--m1brd);border-radius:5px;font-size:8px;color:var(--sub);line-height:1.65;">
+          <strong style="color:var(--m1d);">Benchmarking feeds:</strong> CTQ Register (M2-S1) — parameters with SC/CC flag · Concept Design (design team targets) · DFM/DFA analysis (M3-S1) · PFMEA process design · Target Costing (M1-S3 sourcing decision) · Tooling plan (M6 CD schedule).<br/>
+          <span style="font-size:7px;color:var(--dim);">Source data: Internal product database (PLM archive) · PTDB similar product failures · Published regulatory test reports · Customer benchmarking data (if shared under NDA)</span>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary">Save Benchmarking Data</button>
+          <button class="btn btn-ghost">Export to SharePoint</button>
+          <span class="sc sc-shp" style="margin-left:auto;align-self:center;">Auto-filed to SP/M1/Benchmarking/</span>
+        </div>
+      </div>
+      <div class="fyi-section">
+        <div class="fyi-toggle" onclick="toggleFyi(this)">
+          <div class="fyi-icon">🔗</div>
+          <span>Integration & Data Sources — Pre-populated Fields Guide</span>
+          <span class="fyi-arrow">›</span>
+          <span style="margin-left:auto;font-size:7px;color:var(--dim);">Click to expand</span>
+        </div>
+        <div class="fyi-body">
+          <div class="tp sp"><div class="tp-icon">🌐</div><div class="tp-body"><div class="tp-lbl">Minda Sparsh — NFR, RFQ, PFS, LOI data</div><div class="tp-text">NFR No., PFR/TF No., RFQ No., customer details, and PFS stage status are read-only from Sparsh. Changes must be made in Sparsh; Zoho Catalyst syncs every 5 minutes. NEVER editable in Zoho directly.</div></div></div>
+          <div class="tp sap"><div class="tp-icon">🏭</div><div class="tp-body"><div class="tp-lbl">SAP S/4HANA — Plant capacity, BOM rates</div><div class="tp-text">Capacity utilisation bars read from SAP plant module. Material rates for BOM cost estimation from SAP material master. Project record in SAP created only on Gate 1 lock.</div></div></div>
+          <div class="tp dar"><div class="tp-icon">👤</div><div class="tp-body"><div class="tp-lbl">Darwinbox — People, hierarchy, rates</div><div class="tp-text">CFT member names, designations, org hierarchy, and blended resource rates pulled from Darwinbox via API. Changes to people or rates must be made in Darwinbox — synced daily.</div></div></div>
+        </div>
+      </div>
+      <div class="fyi-section">
+        <div class="fyi-toggle" onclick="toggleFyi(this)">
+          <div class="fyi-icon">📎</div>
+          <span>M1 → M2 Handover Linkage Notes</span>
+          <span class="fyi-arrow">›</span>
+        </div>
+        <div class="fyi-body">
+          <div style="font-size:8px;color:var(--sub);line-height:1.7;">
+            <strong>NFR Intake (M1-S1) → feeds:</strong> M2-S1 (VoC/CTQ Register — charter as baseline) · M2-S2 (Drawing Release — PLM space provisioned on G1 lock) · M2-S5 (PFS Stage 1 as cost baseline)<br/>
+            <strong>TFC+Sourcing (M1-S2/S3) → feeds:</strong> M6-S1 (Supplier Nomination — from strategic supplier list) · M5-S1 (Process Realization — PE micro-plan basis)<br/>
+            <strong>Gate 1 Lock → triggers:</strong> SAP project record · PLM design space · Darwinbox staffing notification · ZP Gate 2 tasks spawn · Pre-Kickoff meeting task
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost">Save Draft</button>
+        <button class="btn btn-primary" onclick="goPanel('s2')">✓ Create APQP Project → TFC</button>
+      </div>
+    </div>
+
+    <!-- M1-S2+S3: TFC + SOURCING DECISION (combined) -->
+    <div class="panel" id="panel-s2">
+
+      <!-- CAPACITY PLANNING SUMMARY (from detailed capacity planner) -->
+      <div class="card" style="border-left:3px solid var(--m1);">
+        <div class="card-head">
+          <div><div class="card-title">Capacity Planning Summary — Auto-computed from Capacity Planner Module</div><div class="card-sub">Detailed capacity planning is done in a separate module · This is the outcome summary for TFC + Sourcing decision</div></div>
+          <span class="pill p-warn">⚠ 2 capacity flags</span>
+        </div>
+        <div class="cap-summary">
+          <div class="cs-box warn">
+            <div class="cs-lbl">Engineering Load</div>
+            <div class="cs-val">82%</div>
+            <div class="cs-sub">⚠ Over threshold at W3-W4 peak. 2 existing NFRs compete for same resource pool. NPC Head acceptance required.</div>
+          </div>
+          <div class="cs-box ok">
+            <div class="cs-lbl">Tooling / Tool Room</div>
+            <div class="cs-val">56%</div>
+            <div class="cs-sub">Clear. Tool design capacity available for G1 Mule phase. No conflicts with NFR-00399 (TVS) timeline.</div>
+          </div>
+          <div class="cs-box ok">
+            <div class="cs-lbl">Lab Capacity</div>
+            <div class="cs-val">61%</div>
+            <div class="cs-sub">3 DVP slots available Q3 FY26. IP67 rig booking needed by G2 (Jun-2026).</div>
+          </div>
+          <div class="cs-box ok">
+            <div class="cs-lbl">NRE Cost (Provisional)</div>
+            <div class="cs-val">₹31.8L</div>
+            <div class="cs-sub">Based on 1,898 provisional hrs at blended ₹1,840/hr. Within ₹36.8L quoted NRE envelope.</div>
+          </div>
+          <div class="cs-box ok">
+            <div class="cs-lbl">Unit Contribution</div>
+            <div class="cs-val">₹526</div>
+            <div class="cs-sub">Quoted unit price. 2.4L units/yr · 5 yr contract. Total value ~₹63Cr. Margin: 12% on components.</div>
+          </div>
+          <div class="cs-box warn">
+            <div class="cs-lbl">SOP Delivery Risk</div>
+            <div class="cs-val">⚠ Med</div>
+            <div class="cs-sub">Oct-2027 SOP. NFR-00411 (Bajaj DRL) also targeting Q4 FY27 — Engg resource overlap risk. Monitor at G2.</div>
+          </div>
+        </div>
+        <div style="font-size:7px;color:var(--dim);">Detailed capacity planning (machine / tool / lab / assembly line capacity thresholds) is managed in the Capacity Planner module. The outcome above is the auto-pushed summary for TFC decision. Red flags trigger when any dimension exceeds configured thresholds.</div>
+        <div class="fyi-section" style="margin-top:8px;">
+          <div class="fyi-toggle" onclick="toggleFyi(this)">
+            <div class="fyi-icon">📊</div>
+            <span>Provisional Function Wise Load Chart — 8-Week TFC Horizon</span>
+            <span class="fyi-arrow">›</span>
+          </div>
+          <div class="fyi-body">
+            <div style="font-size:8px;color:var(--sub);margin-bottom:8px;padding:6px 9px;background:var(--warn-bg);border:1px solid var(--warn-brd);border-radius:5px;">⚠ This is the PROVISIONAL Function Wise Load Chart — not the actual. Actual load chart is generated at Pre-Kickoff post Gate 1 lock. This is indicative for TFC decision only.</div>
+            <div class="hm-wrap">
+              <table class="hm-table">
+                <tr>
+                  <th style="text-align:left;width:80px;">Function</th>
+                  <th>W1</th><th>W2</th><th>W3</th><th>W4</th>
+                  <th>W5</th><th>W6</th><th>W7</th><th>W8</th>
+                  <th style="width:55px;">Total hrs</th>
+                  <th style="width:45px;">Rate/hr</th>
+                  <th style="width:55px;">Cost ₹L</th>
+                </tr>
+                <tr>
+                  <td class="hm-rl">Engineering</td>
+                  <td class="hm-cell hm-y">62</td><td class="hm-cell hm-o">88</td><td class="hm-cell hm-r">112</td><td class="hm-cell hm-r">108</td>
+                  <td class="hm-cell hm-o">82</td><td class="hm-cell hm-y">64</td><td class="hm-cell hm-g">38</td><td class="hm-cell hm-g">30</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;color:var(--warn);">584</td>
+                  <td style="font-size:8px;color:var(--sub);">₹1,840</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pass);">10.7</td>
+                </tr>
+                <tr>
+                  <td class="hm-rl">PE</td>
+                  <td class="hm-cell hm-g">14</td><td class="hm-cell hm-g">28</td><td class="hm-cell hm-y">52</td><td class="hm-cell hm-o">74</td>
+                  <td class="hm-cell hm-o">76</td><td class="hm-cell hm-y">58</td><td class="hm-cell hm-g">36</td><td class="hm-cell hm-g">28</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;">366</td>
+                  <td style="font-size:8px;color:var(--sub);">₹1,640</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pass);">6.0</td>
+                </tr>
+                <tr>
+                  <td class="hm-rl">CD</td>
+                  <td class="hm-cell hm-g">22</td><td class="hm-cell hm-y">48</td><td class="hm-cell hm-o">82</td><td class="hm-cell hm-r">104</td>
+                  <td class="hm-cell hm-r">98</td><td class="hm-cell hm-o">72</td><td class="hm-cell hm-y">42</td><td class="hm-cell hm-g">24</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;">492</td>
+                  <td style="font-size:8px;color:var(--sub);">₹1,560</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pass);">7.7</td>
+                </tr>
+                <tr>
+                  <td class="hm-rl">NPQE</td>
+                  <td class="hm-cell hm-g">10</td><td class="hm-cell hm-g">14</td><td class="hm-cell hm-g">26</td><td class="hm-cell hm-y">44</td>
+                  <td class="hm-cell hm-y">52</td><td class="hm-cell hm-y">48</td><td class="hm-cell hm-g">34</td><td class="hm-cell hm-g">28</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;">256</td>
+                  <td style="font-size:8px;color:var(--sub);">₹1,720</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pass);">4.4</td>
+                </tr>
+                <tr>
+                  <td class="hm-rl">Tool Room</td>
+                  <td class="hm-cell hm-0">—</td><td class="hm-cell hm-g">8</td><td class="hm-cell hm-g">20</td><td class="hm-cell hm-g">36</td>
+                  <td class="hm-cell hm-y">48</td><td class="hm-cell hm-y">44</td><td class="hm-cell hm-g">28</td><td class="hm-cell hm-g">16</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;">200</td>
+                  <td style="font-size:8px;color:var(--sub);">₹1,480</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pass);">3.0</td>
+                </tr>
+                <tr style="background:var(--m1l);">
+                  <td class="hm-rl" style="font-weight:800;color:var(--m1d);">TOTAL</td>
+                  <td colspan="8" style="font-size:8px;color:var(--sub);">Sum across all functions · 8-week TFC window</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:800;color:var(--m1d);">1,898</td>
+                  <td style="font-size:8px;color:var(--sub);">blended</td>
+                  <td style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:800;color:var(--m1d);">31.8</td>
+                </tr>
+              </table>
+            </div>
+            <div style="font-size:7px;color:var(--dim);margin-top:4px;">Cells = man-hours · Cap warning above 100 hrs/week per function (highlighted red) · Engg W3-W4 over — NPC Head to accept or reject</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TFC COMMITMENT FORM — with Pipeline NFRs for decision context -->
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">TFC Commitment — Basis: Volume · Value · Duration · Time to Deliver</div><div class="card-sub">TFC = Yes means the function accepts the project commitment. Decision context: existing pipeline NFRs shown below with red flags.</div></div>
+        </div>
+
+        <!-- PIPELINE NFR CONTEXT (for TFC decision) -->
+        <div style="font-size:8px;font-weight:800;color:var(--sub);margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em;">Pipeline NFRs — Won + Active (Red flags inform TFC decision)</div>
+        <div class="nfr-pipe active-nfr">
+          <div class="np-current"><span class="pill p-m1">← CURRENT NFR</span></div>
+          <div class="np-id">NFR-2026-LS-00418</div>
+          <div class="np-name">Tail Lamp — HMC Xoom LH26</div>
+          <div class="np-meta">Vol: 2.4L u/yr · Value: ₹129.3L · Duration: 5 yr · SOP: Oct-2027</div>
+          <div class="np-flags">
+            <div class="rf-badge rf-y"><div class="rf-dot"></div>Engg: 82% (⚠ W3-W4)</div>
+            <div class="rf-badge rf-g"><div class="rf-dot"></div>Lab: Clear</div>
+            <div class="rf-badge rf-g"><div class="rf-dot"></div>CD: Monitor</div>
+          </div>
+        </div>
+        <div class="nfr-pipe">
+          <div class="np-id">NFR-2026-LS-00411 · Won</div>
+          <div class="np-name">DRL Module — Bajaj Pulsar NS400Z</div>
+          <div class="np-meta">Vol: 1.8L u/yr · Value: ₹88.2L · Duration: 4 yr · SOP: Q4 FY27</div>
+          <div class="np-flags">
+            <div class="rf-badge rf-r"><div class="rf-dot"></div>⚠ SOP overlap: Q4 FY27 → same Engg pool</div>
+            <div class="rf-badge rf-y"><div class="rf-dot"></div>CD: Watch supplier overlap</div>
+          </div>
+        </div>
+        <div class="nfr-pipe">
+          <div class="np-id">NFR-2026-LS-00399 · G1 Active</div>
+          <div class="np-name">Position Lamp — TVS Apache RTR 310</div>
+          <div class="np-meta">Vol: 0.9L u/yr · Value: ₹42.1L · Duration: 3 yr · SOP: Q1 FY27</div>
+          <div class="np-flags">
+            <div class="rf-badge rf-g"><div class="rf-dot"></div>SOP earlier — no overlap with this NFR</div>
+            <div class="rf-badge rf-g"><div class="rf-dot"></div>Engg: Tapering off by W4</div>
+          </div>
+        </div>
+        <div class="nfr-pipe">
+          <div class="np-id">NFR-2025-LS-00387 · G2 Active</div>
+          <div class="np-name">Headlamp Assy — Yamaha FZ-X Premium</div>
+          <div class="np-meta">Vol: 1.2L u/yr · Value: ₹62.5L · Duration: 4 yr · SOP: Q2 FY26 (completed G2)</div>
+          <div class="np-flags">
+            <div class="rf-badge rf-y"><div class="rf-dot"></div>⚠ Engg still at 30% till G3 (Oct-26)</div>
+            <div class="rf-badge rf-g"><div class="rf-dot"></div>Lab: DVP ongoing — slots reserved</div>
+          </div>
+        </div>
+        <div style="font-size:7px;color:var(--dim);margin-bottom:8px;">Red flags auto-generated by comparing NFR parameters (Volume, Value, Contract Duration, SOP date) against current pipeline utilisation thresholds configured in the Capacity Planner module.</div>
+
+        <div class="sep"></div>
+        <div style="font-size:8px;font-weight:800;color:var(--sub);margin-bottom:6px;text-transform:uppercase;letter-spacing:.08em;">CFT Function Commitment (TFC = Yes / No)</div>
+        <table class="dt">
+          <tr><th>CFT Function</th><th>Member (from Darwinbox)</th><th>Scope at this NFR</th><th>Hrs (Provisional)</th><th>TFC Decision</th><th>Signed</th></tr>
+          <tr>
+            <td>Engineering Lead</td>
+            <td style="color:var(--sub);">Aditya Verma <span class="sc sc-dar">Darwin</span></td>
+            <td style="font-size:8px;">Concept design proposal · PRD · 3D-2D / ZAP availability · Prelim BOM</td>
+            <td style="font-family:'JetBrains Mono',monospace;font-size:9px;">584</td>
+            <td><span class="pill p-pass">TFC = Yes ✓</span></td>
+            <td><span class="pill p-pass">✓ 15-Apr</span></td>
+          </tr>
+          <tr style="background:var(--warn-bg);">
+            <td>PE Lead</td>
+            <td style="color:var(--sub);">Suresh Kumar <span class="sc sc-dar">Darwin</span></td>
+            <td style="font-size:8px;">Process design concept · Facility requirements · Mfg strategy</td>
+            <td style="font-family:'JetBrains Mono',monospace;font-size:9px;">366</td>
+            <td><span class="pill p-warn">⚠ Conditional</span></td>
+            <td><span class="pill p-lock">Pending</span></td>
+          </tr>
+          <tr>
+            <td>CD Lead</td>
+            <td style="color:var(--sub);">Vikram Singh <span class="sc sc-dar">Darwin</span></td>
+            <td style="font-size:8px;">Component development requirements · Supplier identification</td>
+            <td style="font-family:'JetBrains Mono',monospace;font-size:9px;">492</td>
+            <td><span class="pill p-pass">TFC = Yes ✓</span></td>
+            <td><span class="pill p-pass">✓ 16-Apr</span></td>
+          </tr>
+          <tr>
+            <td>NPQE Lead</td>
+            <td style="color:var(--sub);">Priya Nair <span class="sc sc-dar">Darwin</span></td>
+            <td style="font-size:8px;">NPQE requirements · PFCD applicability · Initial quality targets</td>
+            <td style="font-family:'JetBrains Mono',monospace;font-size:9px;">256</td>
+            <td><span class="pill p-pass">TFC = Yes ✓</span></td>
+            <td><span class="pill p-pass">✓ 16-Apr</span></td>
+          </tr>
+          <tr>
+            <td>Tool Room Lead</td>
+            <td style="color:var(--sub);">Ramesh Patil <span class="sc sc-dar">Darwin</span></td>
+            <td style="font-size:8px;">Tooling feasibility · Tool design lead time · Trial tool identification</td>
+            <td style="font-family:'JetBrains Mono',monospace;font-size:9px;">200</td>
+            <td><span class="pill p-pass">TFC = Yes ✓</span></td>
+            <td><span class="pill p-pass">✓ 17-Apr</span></td>
+          </tr>
+        </table>
+        <div style="margin-top:8px;padding:7px 10px;background:var(--m1l);border:1px solid rgba(29,78,216,.2);border-radius:5px;font-size:8px;color:var(--sub);">
+          ⚡ TFC = Yes means the function accepts the project. PE Lead conditional (awaiting Bajaj DRL load review). If TFC = No from any function, a mandatory reason and RIO entry is required before proceeding to Sourcing Decision.
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-fail">TFC = No — Decline Project</button>
+          <button class="btn btn-warn" style="opacity:.7;cursor:not-allowed;">Commit TFC = Yes (PE pending)</button>
+        </div>
+      </div>
+
+      <!-- SOURCING DECISION SUMMARY -->
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Sourcing Decision Summary — Cost Build-up & Strategic Supplier Identification</div><div class="card-sub">Informed by TFC provisional hours · Customer cost approval & LOI status from Minda Sparsh · Supplier list feeds M6-S1</div></div>
+          <span class="sc sc-sp">Sparsh: Cost approval</span>
+        </div>
+        <div class="frow">
+          <div>
+            <div style="font-size:8px;font-weight:800;color:var(--sub);margin-bottom:5px;text-transform:uppercase;letter-spacing:.07em;">Cost Build-up (NRE + Tooling)</div>
+            <table class="dt">
+              <tr><th>Element</th><th>Provisional (TFC)</th><th>Quoted</th><th>Margin</th></tr>
+              <tr><td>Engineering NRE</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">₹31.8L</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">₹36.8L</td><td style="color:var(--pass);font-size:8px;">15.7%</td></tr>
+              <tr><td>Tooling (one-time)</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">₹84.0L</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">₹92.5L</td><td style="color:var(--pass);font-size:8px;">9.2%</td></tr>
+              <tr><td>Component (BOM)</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">₹412/unit</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">₹468/unit</td><td style="color:var(--pass);font-size:8px;">12.0%</td></tr>
+              <tr style="background:var(--m1l);font-weight:700;"><td>Total NRE+Tooling</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--m1d);">₹129.3L</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--m1d);">₹526/unit</td><td><span class="pill p-warn">BOM pending</span></td></tr>
+            </table>
+          </div>
+          <div>
+            <div style="font-size:8px;font-weight:800;color:var(--sub);margin-bottom:5px;text-transform:uppercase;letter-spacing:.07em;">Customer Approval Status</div>
+            <div class="ir"><div class="ir-l">Customer Cost Approval</div><div class="ir-r"><span class="pill p-pass">✓ HMC · 22-Apr</span></div></div>
+            <div class="ir"><div class="ir-l">RFQ Approved</div><div class="ir-r"><span class="pill p-pass">✓ Yes</span></div></div>
+            <div class="ir"><div class="ir-l">LOI Status (Sparsh)</div><div class="ir-r"><span class="pill p-fail">⚠ Pending</span></div></div>
+            <div class="ir"><div class="ir-l">Tech Presentation</div><div class="ir-r"><span class="pill p-pass">✓ 18-Apr · Solid model</span></div></div>
+            <div class="ir"><div class="ir-l">Strategic Suppliers ID</div><div class="ir-r"><span class="pill p-pass">5 parts identified</span></div></div>
+            <div class="ir"><div class="ir-l">GO Proposal (NLE F/8)</div><div class="ir-r"><span class="pill p-pass">✓ PDF generated</span></div></div>
+          </div>
+        </div>
+
+        <!-- FYI: Detailed sourcing collapsed -->
+        <div class="fyi-section" style="margin-top:8px;">
+          <div class="fyi-toggle" onclick="toggleFyi(this)">
+            <div class="fyi-icon">🏭</div>
+            <span>Strategic Supplier Identification — Detailed View</span>
+            <span class="fyi-arrow">›</span>
+          </div>
+          <div class="fyi-body">
+            <table class="dt">
+              <tr><th>Component</th><th>Make/Buy</th><th>Strategic Supplier</th><th>Capacity Confirmed</th><th>SoW Status</th></tr>
+              <tr><td>LED PCBA Assembly</td><td>Buy</td><td>Lumileds India · Pune</td><td><span class="pill p-pass">✓ Yes</span></td><td><span class="pill p-warn">Drafting</span></td></tr>
+              <tr><td>Inner Lens (PMMA)</td><td>Buy</td><td>Mitsubishi Chem India</td><td><span class="pill p-pass">✓ Yes</span></td><td><span class="pill p-pass">Signed</span></td></tr>
+              <tr><td>Housing (ASA)</td><td>Make</td><td>UM Manesar Plant</td><td><span class="pill p-pass">✓ Yes</span></td><td>—</td></tr>
+              <tr><td>Reflector (Vac-met)</td><td>Make</td><td>UM Pune Plant</td><td><span class="pill p-warn">Tooling needed</span></td><td>—</td></tr>
+              <tr><td>Wire Harness</td><td>Buy</td><td>Sumi Wiring · Bawal</td><td><span class="pill p-pass">✓ Yes</span></td><td><span class="pill p-warn">Drafting</span></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M1-S4: GATE 1 REVIEW & LOCK (comprehensive) -->
+    <div class="panel" id="panel-s4">
+      <div class="vtabs">
+        <div class="vt active" onclick="sv('s4','check')">Gate Lock Checklist</div>
+        <div class="vt" onclick="sv('s4','attend')">Meeting Attendance</div>
+        <div class="vt" onclick="sv('s4','gate')">Gate Review Form (F19)</div>
+      </div>
+
+      <!-- GATE LOCK CHECKLIST -->
+      <div class="vc active" id="s4-check">
+        <div class="nab">
+          <div class="nab-dot"></div>
+          <div class="nab-body">
+            <div class="nb-lbl">Next Action — NPC Head + BU Head</div>
+            <p>LOI from Hero MotoCorp is the only pending condition. Once LOI is received in Sparsh (expected 30-Apr), Lock Gate 1 button activates.</p>
+            <div class="nb-s">7 of 8 criteria met · Blocking: LOI receipt in Minda Sparsh</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">Gate 1 Lock Pre-conditions — Auto Validated</div><div class="card-sub">Source: Critical_Tasks_as_per_Gate_stage.xlsx · All 8 must be green before Lock activates</div></div><div style="display:flex;gap:4px;"><span class="pill p-pass">7 Met</span><span class="pill p-fail">1 Pending</span></div></div>
+          <div class="lock-item pass"><div class="li-icon li-p">✓</div><div class="li-body"><div class="li-t">NFR record complete and categorised</div><div class="li-s">NFR-2026-LS-00418 · PFR-2026-LS-0082 · LS · Full Scope · 115 checkpoints loaded</div><div class="li-ref">M1-S1 · Zoho Catalyst</div></div><span class="pill p-pass">✓</span></div>
+          <div class="lock-item pass"><div class="li-icon li-p">✓</div><div class="li-body"><div class="li-t">TFC = Yes from all CFT functions (4/4 · PE conditional accepted)</div><div class="li-s">Engg · PE (conditional) · CD · NPQE · Tool Room — all committed</div><div class="li-ref">M1-S2 · Darwinbox sign-off</div></div><span class="pill p-pass">✓</span></div>
+          <div class="lock-item pass"><div class="li-icon li-p">✓</div><div class="li-body"><div class="li-t">Provisional function wise load chart within capacity (NPC Head accepted flag)</div><div class="li-s">1,898 hrs · ₹31.8L NRE · Engg W3-W4 flagged — NPC Head accepted with RIO raised</div><div class="li-ref">M1-S2 · Capacity Planner summary</div></div><span class="pill p-pass">✓</span></div>
+          <div class="lock-item pass"><div class="li-icon li-p">✓</div><div class="li-body"><div class="li-t">Customer cost approval received</div><div class="li-s">HMC Sourcing V. Bansal · 22-Apr-2026</div><div class="li-ref">M1-S3 · Sparsh sync</div></div><span class="pill p-pass">✓</span></div>
+          <div class="lock-item fail"><div class="li-icon li-f">✗</div><div class="li-body"><div class="li-t">RFQ Approved + LOI Captured in Sparsh</div><div class="li-s">RFQ approved ✓ — LOI still pending. Expected from Hero MotoCorp by 30-Apr-2026.</div><div class="li-ref">M1-S3 · Minda Sparsh · Read-only</div></div><span class="pill p-fail">LOI Pending</span></div>
+          <div class="lock-item pass"><div class="li-icon li-p">✓</div><div class="li-body"><div class="li-t">Strategic suppliers identified (5 parts · Make/Buy defined)</div><div class="li-s">SoW initiated for 2 of 3 Buy parts</div><div class="li-ref">M1-S3 · Supplier list → M6-S1</div></div><span class="pill p-pass">✓</span></div>
+          <div class="lock-item pass"><div class="li-icon li-p">✓</div><div class="li-body"><div class="li-t">RIO entries reviewed (Open RIOs ≤ 5)</div><div class="li-s">4 open RIOs · all severity Medium or below</div><div class="li-ref">M9-S1 · RIO Register</div></div><span class="pill p-pass">✓</span></div>
+          <div class="lock-item pass"><div class="li-icon li-p">✓</div><div class="li-body"><div class="li-t">PFS Stage 1 ready in Minda Sparsh</div><div class="li-s">PFS Stage 1 approved · ₹722/unit target locked</div><div class="li-ref">Sparsh PFS lookup · Read-only</div></div><span class="pill p-pass">✓ Sparsh</span></div>
+          <div style="margin-top:10px;padding:9px 12px;background:var(--fail-bg);border:2px solid var(--fail-brd);border-radius:7px;display:flex;align-items:center;gap:10px;">
+            <span style="font-size:18px;">🔒</span>
+            <div><div style="font-size:10px;font-weight:800;color:var(--fail);">Gate 1 Lock BLOCKED — LOI pending in Sparsh</div>
+            <div style="font-size:8px;color:var(--sub);margin-top:2px;">Sales team to expedite LOI from Hero MotoCorp. Once Sparsh updates, auto-check will pass.</div></div>
+            <button class="btn btn-ghost" style="margin-left:auto;opacity:.5;cursor:not-allowed;">🔒 Lock Gate 1</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEETING ATTENDANCE / QUORUM -->
+      <div class="vc" id="s4-attend">
+        <div class="card" style="border-left:3px solid var(--m1);">
+          <div class="card-head">
+            <div><div class="card-title">Gate 1 Review Meeting — Attendance & Quorum</div><div class="card-sub">Meeting date: 28-Apr-2026 · 10:00 AM · Manesar Conference Room · Minimum quorum: NPC Head + 3 CFT functions</div></div>
+          </div>
+          <!-- MEETING QUEUE — shown on user login -->
+          <div style="padding:10px 12px;background:linear-gradient(135deg,rgba(220,38,38,.06),rgba(239,68,68,.02));border:2px solid rgba(220,38,38,.25);border-radius:7px;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;">
+              <div class="bm-dot" style="width:8px;height:8px;border-radius:50%;background:var(--fail);animation:blink 1s infinite;"></div>
+              <div style="font-size:9px;font-weight:800;color:var(--fail);">LIVE — Meeting in Progress</div>
+              <div style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--fail);">10:14 AM · 14 min elapsed</div>
+            </div>
+            <div style="font-size:10px;font-weight:700;color:var(--txt);">Gate 1 Review — NFR-2026-LS-00418 · Tail Lamp HMC Xoom LH26</div>
+            <div style="font-size:8px;color:var(--sub);margin-top:2px;">Agenda: LOI status · Cost approval · TFC summary · Build definition · Gate lock decision</div>
+            <div style="margin-top:7px;font-size:8px;font-weight:800;color:var(--sub);margin-bottom:4px;">Your meeting queue (from Zoho Projects task list):</div>
+            <div class="mq-item live">
+              <div class="mq-live-dot"></div>
+              <div class="mq-body"><div class="mq-name">Gate 1 Review · NFR-00418</div><div class="mq-meta">28-Apr · 10:00 AM · Now · Rahul Sharma (you) → Check-in</div></div>
+              <div class="mq-action"><button class="btn btn-primary" style="font-size:9px;">✓ Check In → Present</button></div>
+            </div>
+            <div class="mq-item">
+              <div class="mq-body"><div class="mq-name">Gate 1 Review · NFR-00399 (TVS)</div><div class="mq-meta">28-Apr · 02:00 PM · Upcoming</div></div>
+              <div class="mq-action"><button class="btn btn-ghost" style="font-size:8px;">View Details</button></div>
+            </div>
+            <div class="mq-item">
+              <div class="mq-body"><div class="mq-name">TFC Meeting · NFR-00411 (Bajaj)</div><div class="mq-meta">29-Apr · 11:00 AM · Upcoming</div></div>
+              <div class="mq-action"><button class="btn btn-ghost" style="font-size:8px;">View Details</button></div>
+            </div>
+          </div>
+          <!-- ATTENDANCE FORM -->
+          <div style="font-size:8px;font-weight:800;color:var(--sub);margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em;">Attendance Capture — Check-in records presence</div>
+          <div class="att-item present">
+            <div class="att-avatar" style="background:var(--pass-bg);color:var(--pass);">RS</div>
+            <div class="att-info"><div class="an">Rahul Sharma</div><div class="ar">NPC PM · Checked in 10:02 AM</div></div>
+            <span class="pill p-pass">✓ Present</span>
+          </div>
+          <div class="att-item present">
+            <div class="att-avatar" style="background:var(--pass-bg);color:var(--pass);">AV</div>
+            <div class="att-info"><div class="an">Aditya Verma</div><div class="ar">Engineering Lead · Checked in 10:05 AM</div></div>
+            <span class="pill p-pass">✓ Present</span>
+          </div>
+          <div class="att-item pending">
+            <div class="att-avatar" style="background:var(--warn-bg);color:var(--warn);">SK</div>
+            <div class="att-info"><div class="an">Suresh Kumar</div><div class="ar">PE Lead · Invited — not yet checked in</div></div>
+            <div style="display:flex;gap:4px;">
+              <button class="btn att-p">✓ Mark Present</button>
+              <button class="btn att-a">✗ Absent</button>
+            </div>
+          </div>
+          <div class="att-item pending">
+            <div class="att-avatar" style="background:var(--warn-bg);color:var(--warn);">VS</div>
+            <div class="att-info"><div class="an">Vikram Singh</div><div class="ar">CD Lead · Invited — not yet checked in</div></div>
+            <div style="display:flex;gap:4px;">
+              <button class="btn att-p">✓ Mark Present</button>
+              <button class="btn att-a">✗ Absent</button>
+            </div>
+          </div>
+          <div class="att-item present">
+            <div class="att-avatar" style="background:var(--pass-bg);color:var(--pass);">PN</div>
+            <div class="att-info"><div class="an">Priya Nair</div><div class="ar">NPQE Lead · Checked in 10:04 AM</div></div>
+            <span class="pill p-pass">✓ Present</span>
+          </div>
+          <div class="att-item present">
+            <div class="att-avatar" style="background:var(--pass-bg);color:var(--pass);">DK</div>
+            <div class="att-info"><div class="an">Dinesh Kapoor</div><div class="ar">NPC Head · Checked in 10:00 AM</div></div>
+            <span class="pill p-pass">✓ Present</span>
+          </div>
+          <div class="att-item absent">
+            <div class="att-avatar" style="background:var(--fail-bg);color:var(--fail);">BH</div>
+            <div class="att-info"><div class="an">BU Head (Gate 3+ mandatory)</div><div class="ar">Absent — Gate 1 quorum met without BU Head</div></div>
+            <span class="pill p-lock">N/A — G1 quorum met</span>
+          </div>
+          <div style="margin-top:8px;padding:7px 10px;background:var(--pass-bg);border:1px solid var(--pass-brd);border-radius:5px;font-size:8px;color:var(--sub);">
+            ✓ Quorum met: NPC Head + NPC PM + 3 CFT functions present. Meeting can proceed. BU Head mandatory from Gate 3 onwards (per SOP_0702F19). When attendees check in via Zoho login or QR code scan, presence is auto-captured.
+          </div>
+        </div>
+      </div>
+
+      <!-- GATE REVIEW FORM (F19) -->
+      <div class="vc" id="s4-gate">
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">Gate Review Record — SOP_0702F19 · Gateway Assessment 1</div><div class="card-sub">Pre-SOP CFT Meeting (SDC) · Rev 00 · 11-Mar-2026 format</div></div></div>
+
+          <!-- HEADER FIELDS (missing fields added) -->
+          <div class="fsec">
+            <div class="fstitle">Project Identification</div>
+            <div class="frow four">
+              <div class="field"><div class="flbl">Project No. / Code</div><div class="fval ro">UMR-LS-2026-00418</div></div>
+              <div class="field"><div class="flbl">PFR / NFR / TF No. <span class="req">*</span></div><div class="fval sp-val">PFR-2026-LS-0082 / NFR-2026-LS-00418</div><div class="hint">From Minda Sparsh <span class="sc sc-sp">SP</span></div></div>
+              <div class="field"><div class="flbl">Product Name</div><div class="fval ro">Tail Lamp Assy — Xoom LH26</div></div>
+              <div class="field"><div class="flbl">Product Number</div><div class="fval ro">TL-0847 / HMC-PRJ-XOOM-LH26</div></div>
+            </div>
+            <div class="frow four">
+              <div class="field"><div class="flbl">Project Category <span class="req">*</span></div><div class="fval ro">LS — Lighting Systems</div></div>
+              <div class="field"><div class="flbl">Annual Volume</div><div class="fval ro">2,40,000 units/yr</div></div>
+              <div class="field"><div class="flbl">Peak Volume</div><div class="fval ph">2,60,000 units/yr (Q4)</div></div>
+              <div class="field"><div class="flbl">Capacity Available?</div>
+                <div class="chip-row"><div class="chip chip-sel">Yes</div><div class="chip chip-un">No</div></div>
+              </div>
+            </div>
+            <div class="frow four">
+              <div class="field"><div class="flbl">New Line / Existing Line</div>
+                <div class="chip-row"><div class="chip chip-sel">New Line</div><div class="chip chip-un">Existing Line</div></div>
+              </div>
+              <div class="field"><div class="flbl">New Line Details</div><div class="fval ph">Line 3 — Manesar Plant 1 (to be commissioned Q1 FY27)</div></div>
+              <div class="field"><div class="flbl">Drawing / SOR Availability</div>
+                <div class="chip-row"><div class="chip chip-sel">Yes</div><div class="chip chip-un">No</div></div>
+              </div>
+              <div class="field"><div class="flbl">Location of Assembly</div><div class="fval ro">Manesar Plant 1 · Line 3</div></div>
+            </div>
+          </div>
+
+          <!-- BUILD SCHEDULE MATRIX (missing from old form) -->
+          <div class="fsec">
+            <div class="fstitle">Item 4 — Build Schedule Plan vs Actual + PFS Dates</div>
+            <div style="overflow-x:auto;">
+              <table class="gr-build-matrix">
+                <tr>
+                  <th rowspan="3" style="width:80px;text-align:left;">Build Event</th>
+                  <th>Concept Proto</th><th>A Sample</th><th>B Sample</th>
+                  <th>LVPT (C1)</th><th>HVPT (C2)</th><th>SOP (D)</th>
+                  <th style="width:130px;">PFS Approvals</th>
+                </tr>
+                <tr class="plan-row">
+                  <td style="font-size:7px;font-weight:800;color:#0369A1;">Plan</td>
+                  <td style="font-size:7px;font-weight:800;color:#0369A1;">Plan</td>
+                  <td style="font-size:7px;font-weight:800;color:#0369A1;">Plan</td>
+                  <td style="font-size:7px;font-weight:800;color:#0369A1;">Plan</td>
+                  <td style="font-size:7px;font-weight:800;color:#0369A1;">Plan</td>
+                  <td style="font-size:7px;font-weight:800;color:#0369A1;">Plan</td>
+                  <td rowspan="2" style="text-align:left;font-size:8px;color:var(--sub);vertical-align:top;padding:4px 8px;">
+                    <div><strong style="color:var(--pass);">PFS 1:</strong> Jan-2026 ✓</div>
+                    <div><strong style="color:var(--sub);">PFS 2:</strong> Aug-2026 (post ECN)</div>
+                    <div><strong style="color:var(--dimr);">PFS 3:</strong> Gate 5 (post SOP)</div>
+                  </td>
+                </tr>
+                <tr class="act-row">
+                  <td style="font-size:7px;font-weight:800;color:var(--pass);">Actual</td>
+                  <td style="font-size:7px;font-weight:800;color:var(--pass);">Actual</td>
+                  <td style="font-size:7px;font-weight:800;color:var(--pass);">Actual</td>
+                  <td style="font-size:7px;font-weight:800;color:var(--pass);">Actual</td>
+                  <td style="font-size:7px;font-weight:800;color:var(--pass);">Actual</td>
+                  <td style="font-size:7px;font-weight:800;color:var(--pass);">Actual</td>
+                </tr>
+                <tr>
+                  <td class="row-lbl">Date</td>
+                  <td><div style="font-size:8px;color:#0369A1;">Jun-2026</div><div style="font-size:8px;color:var(--pass);">Jun-2026 ✓</div></td>
+                  <td><div style="font-size:8px;color:#0369A1;">Oct-2026</div><div style="font-size:8px;color:var(--dimr);">—</div></td>
+                  <td><div style="font-size:8px;color:#0369A1;">Nov-2026</div><div style="font-size:8px;color:var(--dimr);">—</div></td>
+                  <td><div style="font-size:8px;color:#0369A1;">Jan-2027</div><div style="font-size:8px;color:var(--dimr);">—</div></td>
+                  <td><div style="font-size:8px;color:#0369A1;">Mar-2027</div><div style="font-size:8px;color:var(--dimr);">—</div></td>
+                  <td><div style="font-size:8px;color:#0369A1;">Oct-2027</div><div style="font-size:8px;color:var(--dimr);">—</div></td>
+                  <td></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- GATE SIGN-OFF MATRIX -->
+          <div class="fsec">
+            <div class="fstitle">Item 5 — Gate Sign-off Plan vs Actual</div>
+            <div style="overflow-x:auto;">
+              <table class="gr-build-matrix">
+                <tr>
+                  <th style="text-align:left;width:80px;">Gate</th>
+                  <th>Gate 1 Sign-off</th><th>Gate 2 Sign-off</th><th>Gate 3 Sign-off</th>
+                  <th>Gate 4 Sign-off</th><th>Gate 5 Sign-off</th><th>Remarks</th>
+                </tr>
+                <tr>
+                  <td class="row-lbl" style="font-size:8px;">Plan</td>
+                  <td style="color:#0369A1;font-size:8px;">28-Apr-2026</td>
+                  <td style="color:#0369A1;font-size:8px;">30-Jun-2026</td>
+                  <td style="color:#0369A1;font-size:8px;">Oct-2026</td>
+                  <td style="color:#0369A1;font-size:8px;">Apr-2027</td>
+                  <td style="color:#0369A1;font-size:8px;">May-2027</td>
+                  <td></td>
+                </tr>
+                <tr class="act-row">
+                  <td class="row-lbl" style="font-size:8px;">Actual</td>
+                  <td style="color:var(--warn);font-size:8px;">Conditional — LOI pending</td>
+                  <td style="color:var(--dimr);font-size:8px;">—</td>
+                  <td style="color:var(--dimr);font-size:8px;">—</td>
+                  <td style="color:var(--dimr);font-size:8px;">—</td>
+                  <td style="color:var(--dimr);font-size:8px;">—</td>
+                  <td style="font-size:7px;color:var(--sub);">G1 conditional · LOI by 30-Apr</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- GATEWAY ASSESSMENT DISCUSSION POINTS (with target dates) -->
+          <div class="fsec">
+            <div class="fstitle">Gateway Assessment — Discussion Points (SOP_0702F19 · Gateway 1)</div>
+            <table class="dt">
+              <tr><th>#</th><th>Points for Discussion</th><th>Meets Requirement?</th><th>If NO — Action Plan</th><th>Owner</th><th>Target Date</th></tr>
+              <tr><td>1</td><td>Review of Earlier Gateway Open Points</td><td><span class="pill p-pass">Yes</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>2</td><td>Programme Timeline as per MDS</td><td><span class="pill p-pass">Yes</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>3</td><td>Build Schedule Plan vs Actual</td><td><span class="pill p-pass">Yes · G1 Mule on track</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>4</td><td>Build Issues Resolution Status</td><td><span class="pill p-pass">N/A · First gate</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr style="background:var(--warn-bg);"><td>5</td><td>Product Quality Status (Ref Target Quality Report — TQR)</td><td><span class="pill p-warn">Partial</span></td><td>TQR to be finalised at G2 · Proto column TBD</td><td style="font-size:8px;">NPQE</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--warn);">30-Jun-2026</td></tr>
+              <tr><td>6</td><td>State of Build Open Points Closure Status</td><td><span class="pill p-pass">N/A · Pre-Mule</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr style="background:var(--fail-bg);"><td>7</td><td>Customer Open Points Status</td><td><span class="pill p-fail">LOI Pending</span></td><td>Sales to expedite LOI from Hero MotoCorp · Track in Sparsh</td><td style="font-size:8px;">Sales</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--fail);">30-Apr-2026</td></tr>
+              <tr style="background:var(--warn-bg);"><td>8</td><td>Cost Review and Actions for Open Points</td><td><span class="pill p-warn">Partial</span></td><td>BOM component cost pending BU Head sign-off (27-Apr)</td><td style="font-size:8px;">NPC PM</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--warn);">27-Apr-2026</td></tr>
+              <tr><td>9</td><td>Updation of Lessons Learnt / PTDB</td><td><span class="pill p-pass">Updated from PTDB</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>10.1</td><td>Engineering Microplan Status</td><td><span class="pill p-warn">Pending costing BOM</span></td><td>BOM release by 20-Apr (overdue) · Escalated to Engg Head</td><td style="font-size:8px;">Aditya V.</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--fail);">20-Apr-2026</td></tr>
+              <tr><td>10.2</td><td>PE Microplan Status</td><td><span class="pill p-pass">Submitted ✓</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>10.3</td><td>CD Microplan Status</td><td><span class="pill p-pass">Submitted ✓</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>10.4</td><td>NPQE Microplan Status</td><td><span class="pill p-pass">Submitted ✓</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>10.5</td><td>Tool Room Microplan Status</td><td><span class="pill p-pass">Submitted ✓</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>10.6</td><td>Lab Microplan Status</td><td><span class="pill p-pass">Submitted ✓</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>11</td><td>RISK and Opportunity Assessment Review Status (RIO)</td><td><span class="pill p-warn">4 Open</span></td><td>All severity ≤ Medium · NPC PM to close by G2</td><td style="font-size:8px;">NPC PM</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--warn);">30-Jun-2026</td></tr>
+              <tr><td>12</td><td>ECN Status</td><td><span class="pill p-pass">N/A · G1 baseline</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>13</td><td>Learnings during programme captured by all functions</td><td><span class="pill p-pass">PTDB updated</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr><td>14</td><td>SAP Updates done by all functions</td><td><span class="pill p-lock">Post Gate 1</span></td><td>SAP project record created on Gate 1 lock</td><td style="font-size:8px;">NPC PM</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">At G1 lock</td></tr>
+              <tr><td>15</td><td>Status of Carryover Parts for the Build</td><td><span class="pill p-pass">N/A · New product</span></td><td>—</td><td>—</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;">—</td></tr>
+              <tr style="background:var(--fail-bg);"><td>16</td><td>PFS Update and Sign-off Done? (Sparsh PFS Stage check)</td><td><span class="pill p-warn">S1 done · S2 pending</span></td><td>PFS S2 to be initiated post ECN-047 cost impact. NPC PM + Sales to raise in Sparsh.</td><td style="font-size:8px;">NPC PM / Sales</td><td class="mono" style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--warn);">Aug-2026 (post ECN)</td></tr>
+            </table>
+          </div>
+
+          <!-- DECISION -->
+          <div class="fsec">
+            <div class="fstitle">Gateway Assessment Decision (BH / PDH / NPC Head)</div>
+            <div class="frow three">
+              <div class="field"><div class="flbl">Decision</div>
+                <div class="chip-row"><div class="chip chip-sel">Conditional</div><div class="chip chip-un">Yes — Open Gate</div><div class="chip chip-un">No — Hold</div></div>
+              </div>
+              <div class="field"><div class="flbl">SDC Meeting Date</div><div class="fval ro">23-Apr-2026</div></div>
+              <div class="field"><div class="flbl">Meeting Notes filed</div><div class="fval synced">Yes — 4 pages · <span class="sc sc-shp">SP</span></div></div>
+            </div>
+            <div class="frow single"><div class="field"><div class="flbl">Condition / Reason (if not Yes)</div><div class="fval tall ph">LOI from Hero MotoCorp must be received by 30-Apr-2026. Gate 1 lock will be confirmed once LOI updated in Minda Sparsh.</div></div></div>
+          </div>
+
+          <!-- CFT SIGN-OFF (from attendance) -->
+          <div class="fstitle">CFT Signatures (from Attendance Check-in)</div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:10px;">
+            <div class="att-item present" style="flex-direction:column;align-items:center;text-align:center;gap:3px;">
+              <div class="att-avatar" style="background:var(--pass-bg);color:var(--pass);">RS</div>
+              <div style="font-size:8px;font-weight:700;">Rahul Sharma</div>
+              <div style="font-size:7px;color:var(--sub);">NPC PM · ✓ Present</div>
+            </div>
+            <div class="att-item present" style="flex-direction:column;align-items:center;text-align:center;gap:3px;">
+              <div class="att-avatar" style="background:var(--pass-bg);color:var(--pass);">DK</div>
+              <div style="font-size:8px;font-weight:700;">Dinesh Kapoor</div>
+              <div style="font-size:7px;color:var(--sub);">NPC Head · ✓ Present</div>
+            </div>
+            <div class="att-item present" style="flex-direction:column;align-items:center;text-align:center;gap:3px;">
+              <div class="att-avatar" style="background:var(--pass-bg);color:var(--pass);">AV</div>
+              <div style="font-size:8px;font-weight:700;">Aditya Verma</div>
+              <div style="font-size:7px;color:var(--sub);">Engg · ✓ Present</div>
+            </div>
+            <div class="att-item pending" style="flex-direction:column;align-items:center;text-align:center;gap:3px;">
+              <div class="att-avatar" style="background:var(--warn-bg);color:var(--warn);">SK</div>
+              <div style="font-size:8px;font-weight:700;">Suresh Kumar</div>
+              <div style="font-size:7px;color:var(--warn);">PE · Check-in pending</div>
+            </div>
+            <div class="att-item present" style="flex-direction:column;align-items:center;text-align:center;gap:3px;">
+              <div class="att-avatar" style="background:var(--pass-bg);color:var(--pass);">PN</div>
+              <div style="font-size:8px;font-weight:700;">Priya Nair</div>
+              <div style="font-size:7px;color:var(--sub);">NPQE · ✓ Present</div>
+            </div>
+          </div>
+          <div style="font-size:7px;color:var(--dim);">Signatures captured via meeting check-in (Zoho login / QR scan at venue). PDF gate review form auto-filed to SharePoint on Gate 1 lock. <span class="sc sc-shp">SP</span></div>
+        </div>
+      </div>
+
+      <!-- CHARTER PREVIEW — FYI (collapsed) -->
+      <div class="fyi-section" style="margin-top:6px;">
+        <div class="fyi-toggle" onclick="toggleFyi(this)">
+          <div class="fyi-icon">📋</div>
+          <span>Charter Preview — System Generated on Gate 1 Lock</span>
+          <span class="fyi-arrow">›</span>
+          <span style="margin-left:auto;font-size:7px;color:var(--dim);">FYI — auto-generated at lock</span>
+        </div>
+        <div class="fyi-body">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-sub" style="margin-bottom:8px;">Charter is the OUTPUT of Gate 1 · Generated from NFR Intake + TFC + Sourcing data · Auto-filed to SharePoint on lock</div>
+            <div class="grid-2">
+              <div>
+                <div class="ir"><div class="ir-l">UM Project ID</div><div class="ir-r" style="font-family:'JetBrains Mono',monospace;color:var(--m1d);">UMR-LS-2026-00418</div></div>
+                <div class="ir"><div class="ir-l">PFR / NFR / TF No.</div><div class="ir-r" style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--sparsh);">PFR-2026-LS-0082 / NFR-2026-LS-00418</div></div>
+                <div class="ir"><div class="ir-l">OEM Project ID</div><div class="ir-r" style="font-family:'JetBrains Mono',monospace;">HMC-PRJ-XOOM-LH26</div></div>
+                <div class="ir"><div class="ir-l">Product</div><div class="ir-r">Tail Lamp Assy — Xoom LH26</div></div>
+                <div class="ir"><div class="ir-l">SOP Target (locked)</div><div class="ir-r">Oct-2027</div></div>
+                <div class="ir"><div class="ir-l">Location of Assembly</div><div class="ir-r">Manesar Plant 1 · Line 3 (New)</div></div>
+              </div>
+              <div>
+                <div class="ir"><div class="ir-l">Resource Allocation</div><div class="ir-r"><span class="pill p-pass">🔒 Locked at Gate 1</span></div></div>
+                <div class="ir"><div class="ir-l">Approved Budget (NRE+Tooling)</div><div class="ir-r" style="font-family:'JetBrains Mono',monospace;color:var(--m1d);">₹ 129.3 Lakhs</div></div>
+                <div class="ir"><div class="ir-l">Quoted Unit Price</div><div class="ir-r" style="font-family:'JetBrains Mono',monospace;">₹ 526 / unit</div></div>
+                <div class="ir"><div class="ir-l">Volume (annual)</div><div class="ir-r">2,40,000 units · 5 yr contract</div></div>
+                <div class="ir"><div class="ir-l">Build Definition</div><div class="ir-r">G1 Mule → G2A → G2B → OTOP → PPAP</div></div>
+                <div class="ir"><div class="ir-l">Charter PDF</div><div class="ir-r">Auto-filed <span class="sc sc-shp">SP</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST-LOCK ACTIONS — FYI (collapsed) -->
+      <div class="fyi-section" style="margin-top:4px;">
+        <div class="fyi-toggle" onclick="toggleFyi(this)">
+          <div class="fyi-icon">⚙️</div>
+          <span>Post-Lock System Actions — Auto-Triggered on Gate 1 Lock</span>
+          <span class="fyi-arrow">›</span>
+          <span style="margin-left:auto;font-size:7px;color:var(--dim);">FYI — fires automatically</span>
+        </div>
+        <div class="fyi-body">
+          <div class="apqp-ck"><div class="ac-n">①</div><div class="ac-t">Charter PDF generated and filed to SharePoint</div><span class="sc sc-shp">SharePoint</span></div>
+          <div class="apqp-ck"><div class="ac-n">②</div><div class="ac-t">SAP S/4HANA project record created (SAP Project ID issued)</div><span class="sc sc-sap">SAP</span></div>
+          <div class="apqp-ck"><div class="ac-n">③</div><div class="ac-t">PLM design space provisioned for this programme</div><span class="sc sc-plm">PLM</span></div>
+          <div class="apqp-ck"><div class="ac-n">④</div><div class="ac-t">PFS Stage 1 record updated in Minda Sparsh (APQP initiated flag)</div><span class="sc sc-sp">Sparsh</span></div>
+          <div class="apqp-ck"><div class="ac-n">⑤</div><div class="ac-t">Darwinbox staffing request notification sent to function heads</div><span class="sc sc-dar">Darwin</span></div>
+          <div class="apqp-ck"><div class="ac-n">⑥</div><div class="ac-t">Zoho Projects: Gate 2 micro-plan tasks spawned from LS Full Scope template</div><span class="sc sc-zp">ZP</span></div>
+          <div class="apqp-ck"><div class="ac-n">⑦</div><div class="ac-t">Pre-Kickoff meeting task created — assigned to NPC PM (Rahul Sharma)</div><span class="sc sc-zp">ZP</span></div>
+          <div class="apqp-ck"><div class="ac-n">⑧</div><div class="ac-t">RIO register status: Gate 1 closed · Gate 2 monitoring active</div><span class="sc sc-zc">Catalyst</span></div>
+          <div class="apqp-ck"><div class="ac-n">⑨</div><div class="ac-t">Provisional Function Wise Load Chart → converted to actual at Pre-Kickoff</div><span class="sc sc-zc">Catalyst</span></div>
+          <div class="apqp-ck"><div class="ac-n">⑩</div><div class="ac-t">Build Definition row G1 Mule locked — cannot be edited without ECN</div><span class="sc sc-zc">Catalyst</span></div>
+          <div style="margin-top:7px;padding:8px 11px;background:#ECFEFF;border:1px solid rgba(8,145,178,.25);border-radius:5px;">
+            <div style="font-size:8px;font-weight:800;color:#0891B2;margin-bottom:3px;">→ Triggers Module 2 — Product Planning & Requirements</div>
+            <div style="font-size:8px;color:var(--sub);line-height:1.65;"><strong style="color:var(--txt);">M2-S1 (VoC & CTQ)</strong> activates with charter · <strong style="color:var(--txt);">M2-S2 (Drawing Release)</strong> can begin · <strong style="color:var(--txt);">M6-S1 (Supplier Nomination)</strong> activates with strategic supplier list</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M1-S5: CFT & RACI (post G1) -->
+    <div class="panel" id="panel-s5">
+      <div class="card" style="border-left:3px solid var(--lock);">
+        <div class="card-head"><div><div class="card-title">M1-S5 · CFT Formation & RACI Matrix</div><div class="card-sub">Activated post Gate 1 lock · People from Darwinbox · Actual load chart generated at Pre-Kickoff</div></div><span class="pill p-lock">Locked — pending Gate 1</span></div>
+        <div style="padding:20px;text-align:center;color:var(--dim);font-size:10px;">
+          🔒 CFT Formation, formal RACI assignment, and actual load chart will be activated after Gate 1 lock.<br/>
+          <span style="font-size:8px;margin-top:5px;display:block;">Pre-Kickoff meeting task will be auto-created in Zoho Projects on Gate 1 lock → that meeting generates the actual load chart.</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- ACTION BAR -->
+  <div class="action-bar">
+    <div class="ab-prog">
+      <div class="ab-d done" id="d-g0"></div>
+      <div class="ab-d act" id="d-s1"></div>
+      <div class="ab-d" id="d-s2"></div>
+      <div class="ab-d" id="d-s4"></div>
+      <div class="ab-d" id="d-s5"></div>
+    </div>
+    <div class="ab-txt" id="ab-txt"><span>Next:</span> Review pipeline NFRs and collect PE Lead TFC commitment before Sourcing Decision</div>
+    <div class="ab-key">N</div>
+    <button class="ab-cta" id="ab-cta">▶ Go to TFC</button>
+  </div>
+</div>
+
+<script>
+const panels=['g0','s1','s2','s4','s5'];
+let cur='s1';
+const ctx={
+  g0:{t:'Select NFR from Sparsh list and click Initiate APQP to begin Gate 1 planning',b:'▶ Initiate APQP'},
+  s1:{t:'Review pipeline NFRs and PE Lead TFC commitment before proceeding to Sourcing Decision',b:'▶ Go to TFC'},
+  s2:{t:'Review capacity flags · Commit TFC · Confirm sourcing decision before Gate 1 Review',b:'▶ Gate 1 Review'},
+  s4:{t:'LOI pending from HMC · Expedite via Sales · Once Sparsh updates, Gate 1 lock activates',b:'🔒 Lock Gate 1'},
+  s5:{t:'CFT Formation activates after Gate 1 lock · Pre-Kickoff generates actual load chart',b:'→ Post-G1 CFT'}
+};
+function goPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id)?.classList.add('active');
+  document.getElementById('nav-'+id)?.classList.add('active');
+  panels.forEach((pid,i)=>{
+    const d=document.getElementById('d-'+pid);if(!d)return;
+    d.className='ab-d';
+    if(panels.indexOf(id)>i)d.classList.add('done');
+    else if(pid===id)d.classList.add('act');
+  });
+  cur=id;
+  const c=ctx[id]||{t:'Continue',b:'▶ Next'};
+  document.getElementById('ab-txt').innerHTML=`<span>Next:</span> ${c.t}`;
+  document.getElementById('ab-cta').textContent=c.b;
+  // restore first vtab in target panel
+  document.querySelectorAll('#panel-'+id+' .vc').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('#panel-'+id+' .vt').forEach(v=>v.classList.remove('active'));
+  const fv=document.querySelector('#panel-'+id+' .vc');
+  const ft=document.querySelector('#panel-'+id+' .vt');
+  if(fv)fv.classList.add('active');
+  if(ft)ft.classList.add('active');
+}
+function sv(panel,view){
+  const p=document.getElementById('panel-'+panel);if(!p)return;
+  p.querySelectorAll('.vc').forEach(v=>v.classList.remove('active'));
+  p.querySelectorAll('.vt').forEach(v=>v.classList.remove('active'));
+  document.getElementById(panel+'-'+view)?.classList.add('active');
+  if(event?.target?.classList?.contains('vt'))event.target.classList.add('active');
+}
+function toggleFyi(el){
+  el.classList.toggle('open');
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='n'||e.key==='N'){const i=panels.indexOf(cur);if(i<panels.length-1)goPanel(panels[i+1]);}
+});
+goPanel('s1');
+</script>
+</body>
+</html>
